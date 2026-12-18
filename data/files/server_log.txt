@@ -1,0 +1,12 @@
+[08:12:03] INFO  Server started on port 8080
+[08:12:15] INFO  Database connection pool initialized (10 connections)
+[08:12:16] INFO  Cache layer ready (Redis on localhost:6379)
+[08:13:02] WARN  High memory usage detected: 78% of 8 GB
+[08:15:44] ERROR Request processing failed: user_id=12345 route=/api/v1/orders/create error=ConnectionTimeoutError after retries=3
+[08:16:01] INFO  Request id=12345 retried successfully after 1750ms
+[08:17:22] INFO  Scheduled job 'cleanup_sessions' completed: removed 245 rows
+[08:20:18] INFO  Daily backup completed: 15.7 GB written to /backups/2024-03-15.tar.gz
+[08:22:10] ERROR Request processing failed: user_id=67890 route=/api/v1/orders/delete error=ConnectionTimeoutError after retries=3
+[08:23:45] WARN  Slow query detected: 5230ms for SELECT * FROM orders WHERE user_id IN (1, 2, 3)
+[08:24:11] INFO  Health check passed: db=ok cache=ok storage=ok
+[08:25:30] INFO  User session created: user_id=54321 ip=192.168.1.42

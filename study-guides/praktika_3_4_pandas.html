@@ -1,0 +1,343 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Практика 3.4 — pandas, часть 3</title><style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #7c3aed;
+      --accent-soft: #ede9fe;
+      --ok: #047857;
+      --ok-soft: #d1fae5;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --bad: #b91c1c;
+      --bad-soft: #fee2e2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, #6d28d9, #a855f7);
+      color: white;
+      padding: 34px 18px 28px;
+    }
+
+    header .wrap, main, nav .wrap {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 6vw, 3rem);
+      line-height: 1.15;
+    }
+
+    header p {
+      margin: 0;
+      max-width: 900px;
+      opacity: 0.95;
+      font-size: 1.05rem;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    nav .wrap {
+      padding: 10px 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    nav a {
+      color: #6d28d9;
+      text-decoration: none;
+      background: var(--accent-soft);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 650;
+    }
+
+    main { padding: 18px 14px 55px; }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin: 0 0 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.5rem;
+      line-height: 1.25;
+      color: #111827;
+    }
+
+    h3 {
+      margin: 24px 0 8px;
+      font-size: 1.14rem;
+      color: #111827;
+    }
+
+    p { margin: 10px 0; }
+    ul, ol { padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    code {
+      background: #f3e8ff;
+      color: #6b21a8;
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-family: "SF Mono", Consolas, monospace;
+      font-size: 0.93em;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 15px;
+      border-radius: 12px;
+      overflow-x: auto;
+      line-height: 1.5;
+      font-size: 0.94rem;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      display: block;
+      overflow-x: auto;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: #f3f4f6; }
+
+    .box {
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      border: 1px solid transparent;
+    }
+
+    .say {
+      background: var(--ok-soft);
+      border-color: #a7f3d0;
+    }
+
+    .say strong { color: var(--ok); }
+
+    .warn {
+      background: var(--warn-soft);
+      border-color: #fde68a;
+    }
+
+    .warn strong { color: var(--warn); }
+
+    .mistake {
+      background: var(--bad-soft);
+      border-color: #fecaca;
+    }
+
+    .mistake strong { color: var(--bad); }
+
+    .note {
+      background: var(--accent-soft);
+      border-color: #ddd6fe;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ede9fe;
+      color: #6d28d9;
+      font-weight: 700;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .task, .question {
+      border-left: 4px solid #a855f7;
+      background: #f8fafc;
+      padding: 12px 14px;
+      margin: 12px 0;
+      border-radius: 0 12px 12px 0;
+    }
+
+    .question p, .task p { margin: 6px 0; }
+    .small { color: var(--muted); font-size: 0.95rem; }
+
+    @media (max-width: 720px) {
+      section { padding: 17px; border-radius: 15px; }
+      pre { font-size: 0.86rem; }
+      th, td { padding: 8px; }
+    }
+  
+html{scroll-behavior:smooth} section[id]{scroll-margin-top:68px} details{border:1px solid var(--border);border-radius:11px;padding:10px 13px;margin:9px 0;background:#fff}summary{cursor:pointer;font-weight:650}summary::marker{color:#7c3aed}.step{border-left:3px solid #a855f7;padding-left:13px;margin:12px 0}.toc-top{display:block;text-align:right;font-size:.86rem}.code-line{white-space:pre-wrap}
+</style></head><body><header><div class="wrap"><h1>Практика 3.4 — pandas, часть 3</h1><p>Объединение таблиц, даты, сводные таблицы, интервалы, срезы и apply. Теория из лекций 4–6, все 13 заданий и подготовка к защите.</p></div></header><nav><div class="wrap"><a href="#start">Начало</a><a href="#flow">Порядок</a><a href="#merge">merge</a><a href="#concat">concat</a><a href="#dates">Даты</a><a href="#pivot">Сводные</a><a href="#cut">Интервалы</a><a href="#apply">apply и срезы</a><a href="#practice">Задания</a><a href="#vitya">Вопросы Вити</a><a href="#defense">Защита</a><a href="#write">Написать на месте</a></div></nav><main><section id="start"><h2>Как читать эту шпаргалку</h2><p>Здесь разобрана только практика 3.4 и те приёмы из лекций 4–6, которые нужны для её заданий. Лекция 4 — merge и concat для заданий 1–5. Лекция 5 — даты, pivot_table и cut для заданий 6–11. Лекция 6 — срезы и apply для заданий 12–13. Код использует твой стиль: столбцы выбираются через <code>[...]</code>, промежуточные результаты сохраняются в переменные, ответ выводится через <code>print(переменная)</code>. Исходные пять таблиц считываются один раз.</p><pre><code>import pandas as pd
+
+df_p = pd.read_csv(&#x27;Products.csv&#x27;, sep=&#x27;;&#x27;)
+df_c = pd.read_csv(&#x27;Customers.csv&#x27;, sep=&#x27;;&#x27;)
+df_o = pd.read_csv(&#x27;Orders.csv&#x27;, sep=&#x27;;&#x27;)
+df_od = pd.read_csv(&#x27;Order_details.csv&#x27;, sep=&#x27;;&#x27;)
+df_e = pd.read_excel(&#x27;Employees.xlsx&#x27;)</code></pre><p>Файлы должны лежать в сессионном хранилище Colab. <code>df_p</code> — товары, <code>df_c</code> — клиенты, <code>df_o</code> — заказы, <code>df_od</code> — строки заказов, <code>df_e</code> — сотрудники. <code>sep=';'</code> задаёт разделитель CSV. <code>read_excel()</code> читает Excel.</p><div class="box say"><strong>Как пользоваться</strong> В каждом задании написаны нужные именно ему преобразования дат и расчёты выручки. Запускай ячейки по порядку. Перед защитой закрой объяснение кода и попробуй проговорить каждую строку сам.</div></section><section id="flow"><h2>Порядок действий: что сначала и почему</h2><p>Задача определяет порядок. Если вопрос про 1997 год, сначала оставляем строки 1997 года, а затем считаем по ним суммы. Если нужный показатель хранится в другой таблице, сначала вычисляем его там и соединяем таблицы.</p><pre><code>дата в правильном типе → фильтр по году → группировка по сотруднику → сумма выручки → сортировка → первые 5</code></pre><p>Пример из жизни: магазин ведёт список покупок за несколько лет. Чтобы назвать пять продавцов с наибольшей выручкой <strong>за 1997 год</strong>, нельзя сперва сложить их продажи за все годы: у полученной суммы уже нет даты отдельной покупки. Сначала оставляем покупки 1997 года, затем складываем по продавцам.</p><div class="box say"><strong>Что говорить</strong> «Сначала подготавливаю тип данных и рассчитываю показатель на уровне строки. Потом отбираю нужный период. После этого группирую по тому, кого сравниваю, применяю сумму или подсчёт, сортирую результат и беру нужное число строк».</div><p>Для полной цепочки на наших таблицах сначала рассчитываем выручку строки заказа по <code>UnitPrice</code>, <code>Quantity</code>, <code>Discount</code>, затем суммируем её по <code>OrderID</code>, соединяем с <code>df_o</code>, фильтруем 1997 год и группируем по сотрудникам. Полный пример есть в разделе «Написать на месте».</p></section><section id="merge"><h2>merge(): соединить строки двух таблиц по ключу</h2><p><code>merge()</code> сопоставляет строки двух DataFrame по общему столбцу. Ключ — это столбец, значения которого показывают, какие строки относятся друг к другу. Например, <code>EmployeeID = 4</code> связывает заказы сотрудника 4 с записью о его имени.</p><pre><code>df_result = df_e.merge(df_count, on=&#x27;EmployeeID&#x27;)</code></pre><ul><li><code>df_e</code> — левая таблица. <code>df_count</code> — правая.</li><li><code>on='EmployeeID'</code> задаёт общий ключ.</li><li>Результат — новый DataFrame. Присваивание сохраняет его в <code>df_result</code>.</li><li>Если одному сотруднику соответствуют много заказов, его данные повторятся в каждой соответствующей строке после соединения.</li></ul><table><tr><th>Настройка</th><th>Смысл</th></tr><tr><td><code>how='inner'</code></td><td>Оставить совпавшие ключи. Это вариант по умолчанию в лекции.</td></tr><tr><td><code>how='left'</code></td><td>Сохранить все строки левой таблицы, даже если справа совпадения нет. Отсутствующие значения станут пропусками.</td></tr><tr><td><code>left_on=...</code>, <code>right_on=...</code></td><td>Указать ключи, если их названия в двух таблицах различаются.</td></tr></table><div class="box warn"><strong>Нюанс из лекции</strong> В <code>Products</code> и <code>Order_details</code> есть общий <code>ProductID</code> и два разных по смыслу <code>UnitPrice</code>. <code>df_od[&quot;UnitPrice&quot;]</code> — цена в момент заказа, по ней считаем выручку. При соединении переименовываем цены в <code>OrderUnitPrice</code> и <code>CurrentUnitPrice</code>.</div><pre><code>df_p_renamed = df_p.rename(columns={&#x27;UnitPrice&#x27;: &#x27;CurrentUnitPrice&#x27;})
+df_od_renamed = df_od.rename(columns={&#x27;UnitPrice&#x27;: &#x27;OrderUnitPrice&#x27;})
+df_products = df_od_renamed.merge(df_p_renamed, on=&#x27;ProductID&#x27;)</code></pre><p><code>rename(columns={старое: новое})</code> возвращает новую таблицу. Без сохранения результата прежние названия в исходных переменных остаются.</p></section><section id="concat"><h2>pd.concat(): поставить данные друг под другом</h2><p>В задании 5 нужно соединить список должностей сотрудников и список должностей клиентов в одну последовательность. В лекции для этого используется <code>pd.concat()</code>.</p><pre><code>all_titles = pd.concat([df_e[&#x27;Title&#x27;], df_c[&#x27;ContactTitle&#x27;]])</code></pre><p>В квадратных скобках передаётся список двух Series. Результат тоже Series: сначала должности сотрудников, ниже — должности клиентов. Одинаковые слова сохраняются, потому что нам нужно посчитать людей, а не разные названия должностей.</p><div class="box say"><strong>На защите</strong> «concat складывает выбранные столбцы друг под другом. merge сопоставляет строки по ключу, например EmployeeID или OrderID».</div><p><code>pd.concat()</code> — функция pandas. В лекции она вызывается через <code>pd</code>. Для нового последовательного индекса можно добавить <code>ignore_index=True</code>, но для подсчёта должностей это не требуется.</p></section><section id="dates"><h2>Даты: to_datetime, dt.year, month, quarter, week</h2><p>CSV может прочитать дату как текст. Выглядит похоже, но операции с датой доступны после преобразования.</p><pre><code>print(df_o[&#x27;OrderDate&#x27;].dtype)
+df_o[&#x27;OrderDate&#x27;] = pd.to_datetime(df_o[&#x27;OrderDate&#x27;])
+print(df_o[&#x27;OrderDate&#x27;].dtype)</code></pre><p><code>pd.to_datetime(...)</code> возвращает Series со значениями даты. Присваивание записывает её обратно в столбец. До преобразования в наших файлах столбец читается как текст, после — как тип семейства <code>datetime64</code>. Внешний вид напечатанных дат может почти не поменяться, поэтому тип проверяют через <code>dtype</code>.</p><pre><code>df_o[&#x27;year&#x27;] = df_o[&#x27;OrderDate&#x27;].dt.year
+df_o[&#x27;month&#x27;] = df_o[&#x27;OrderDate&#x27;].dt.month
+df_o[&#x27;quarter&#x27;] = df_o[&#x27;OrderDate&#x27;].dt.quarter
+df_o[&#x27;week&#x27;] = df_o[&#x27;OrderDate&#x27;].dt.isocalendar().week</code></pre><ul><li><code>.dt</code> даёт доступ к частям дат во всей Series. Это не отдельная дата, а столбец дат.</li><li><code>.dt.year</code> возвращает годы; <code>.dt.month</code> — номера месяцев 1–12; <code>.dt.quarter</code> — кварталы 1–4.</li><li><code>.dt.isocalendar().week</code> возвращает номера недель по календарю ISO.</li><li>Группировка по <code>[&quot;year&quot;,&quot;month&quot;]</code> хранит январь 1997 отдельно от января 1998.</li></ul><div class="box warn"><strong>Проверка порядка</strong> Если после <code>groupby(&quot;EmployeeID&quot;)[&quot;Revenue&quot;].sum()</code> получена сумма за все годы, отдельные даты заказов в результате уже отсутствуют. Для суммы за конкретный год отфильтруй исходные строки по дате до группировки.</div></section><section id="pivot"><h2>pivot_table(): годы по строкам, кварталы по столбцам</h2><p>Сводная таблица разворачивает группировку в удобную сетку. В задании 9 строка — год, столбец — квартал, значение — количество заказов.</p><pre><code>df_pivot = df_o.pivot_table(index=&#x27;year&#x27;, columns=&#x27;quarter&#x27;, values=&#x27;OrderID&#x27;, aggfunc=&#x27;count&#x27;, fill_value=0)</code></pre><ul><li><code>index=&quot;year&quot;</code> — что расположить по вертикали.</li><li><code>columns=&quot;quarter&quot;</code> — что расположить по горизонтали.</li><li><code>values=&quot;OrderID&quot;</code> — какой столбец агрегировать.</li><li><code>aggfunc=&quot;count&quot;</code> — посчитать непустые OrderID. Без этой настройки pivot_table по умолчанию пытается считать среднее.</li><li><code>fill_value=0</code> показывает ноль в сочетаниях года и квартала без заказов.</li></ul><p><code>df_pivot.loc[1998, 1]</code> выбирает по <strong>меткам</strong> строку 1998 и столбец 1. <code>iloc</code> выбирал бы по порядковым позициям.</p></section><section id="cut"><h2>pd.cut(): разделить числовой диапазон на интервалы</h2><p>В задании 11 каждому заказу сначала считаем общую чистую выручку. Затем <code>pd.cut(..., 5)</code> делит диапазон полученных сумм на пять интервалов и возвращает категорию интервала для каждого заказа.</p><pre><code>df_order[&#x27;bins&#x27;] = pd.cut(df_order[&#x27;Revenue&#x27;], 5)
+df_count = df_order.groupby(&#x27;bins&#x27;)[&#x27;OrderID&#x27;].count().reset_index()</code></pre><p>Пример из жизни: чеки магазина можно разложить по пяти диапазонам стоимости и посчитать, сколько чеков попало в каждый. <code>cut()</code> делит <strong>диапазон значений</strong> на интервалы одинаковой ширины. <code>qcut()</code> из лекции старается распределить наблюдения по интервалам с близким количеством строк.</p><div class="box warn"><strong>Контроль данных</strong> В приложенном наборе пять групп содержат 750, 60, 9, 9 и 2 заказа. В комментарии практики записаны четыре числа: 750, 60, 9, 2. Одна группа с 9 заказами в этой подсказке пропущена.</div><p>Если задать границы вручную, часть значений вне границ получит пропуск и не войдёт в обычный подсчёт групп. Это показано в лекции на ценах товаров.</p></section><section id="apply"><h2>Срезы и apply()</h2><h3>Срезы</h3><pre><code>df_c[7:14]</code></pre><p>Начало 7 включено, конец 14 не включён, поэтому выводятся позиции 7–13. Лекция использует ту же логику в примере <code>df_o[5:10]</code>. Если индекс таблицы изменён, для выбора именно позиций удобно писать <code>df_c.iloc[7:14]</code>. <code>loc</code> выбирает по меткам, и конец среза меток обычно включается.</p><h3>apply()</h3><pre><code>df_c[&#x27;ProfessionGroup&#x27;] = df_c[&#x27;ContactTitle&#x27;].apply(grouping_by_profession)</code></pre><p><code>apply()</code> вызывает указанную функцию для каждого значения Series <code>ContactTitle</code>. Функция получает одну должность и возвращает одну группу: Sales, Marketing или Other. Результат всех вызовов — Series, которая записывается в новый столбец.</p><pre><code>def grouping_by_profession(title):
+    if &#x27;Sales&#x27; in title:
+        return &#x27;Sales&#x27;
+    if &#x27;Marketing&#x27; in title:
+        return &#x27;Marketing&#x27;
+    return &#x27;Other&#x27;</code></pre><p><code>def</code> создаёт функцию, <code>title</code> — её параметр, <code>in</code> проверяет наличие подстроки, <code>return</code> возвращает название группы. Проверки идут по порядку. <code>Other</code> возвращается, если первые два условия не выполнились.</p></section><section id="practice"><h2>Все задания практики 3.4</h2><p>В каждом блоке дан полный расчёт самого задания. Имена исходных таблиц берутся из первого раздела. Если выполняешь задания по отдельности после перезапуска Colab, сначала запусти ячейку чтения файлов.</p><p><a href="#task1">Задание 1</a> · <a href="#task2">Задание 2</a> · <a href="#task3">Задание 3</a> · <a href="#task4">Задание 4</a> · <a href="#task5">Задание 5</a> · <a href="#task6">Задание 6</a> · <a href="#task7">Задание 7</a> · <a href="#task8">Задание 8</a> · <a href="#task9">Задание 9</a> · <a href="#task10">Задание 10</a> · <a href="#task11">Задание 11</a> · <a href="#task12">Задание 12</a> · <a href="#task13">Задание 13</a></p></section><section id="task1"><h2>1. Кто оформил больше всего заказов</h2><pre><code>df_count = df_o.groupby(&#x27;EmployeeID&#x27;)[&#x27;OrderID&#x27;].count().reset_index()
+df_result = df_e.merge(df_count, on=&#x27;EmployeeID&#x27;)
+df_result = df_result.sort_values(&#x27;OrderID&#x27;, ascending=False)
+name = df_result[&#x27;FirstName&#x27;].iloc[0] + &#x27; &#x27; + df_result[&#x27;LastName&#x27;].iloc[0]
+print(name)</code></pre><h3>Разбор кода</h3><ul><li><code>groupby</code> собирает заказы каждого сотрудника. <code>count</code> считает непустые OrderID.</li><li><code>reset_index</code> возвращает EmployeeID из индекса в столбец, чтобы соединить таблицы.</li><li><code>merge</code> добавляет имя и фамилию сотрудника по EmployeeID.</li><li>Сортировка по полученному количеству ставит максимум первым; <code>iloc[0]</code> берёт имя и фамилию из первой строки.</li></ul><div class="box say"><strong>Проверенный ответ</strong> Margaret Peacock; EmployeeID 4, 156 заказов</div><details><summary>Проверь себя: Почему OrderID после count означает количество, а не номер конкретного заказа?</summary><div>Попробуй ответить вслух и сверься с разбором выше.</div></details></section><section id="task2"><h2>2. Клиент с наибольшей чистой выручкой</h2><pre><code>df_od[&#x27;Discount_fact&#x27;] = df_od[&#x27;UnitPrice&#x27;] * df_od[&#x27;Quantity&#x27;] * df_od[&#x27;Discount&#x27;]
+df_od[&#x27;Revenue&#x27;] = df_od[&#x27;UnitPrice&#x27;] * df_od[&#x27;Quantity&#x27;] - df_od[&#x27;Discount_fact&#x27;]
+df_order = df_od.groupby(&#x27;OrderID&#x27;)[&#x27;Revenue&#x27;].sum().reset_index()
+df_order = df_o.merge(df_order, on=&#x27;OrderID&#x27;)
+df_cust = df_order.groupby(&#x27;CustomerID&#x27;)[&#x27;Revenue&#x27;].sum().reset_index()
+df_res = df_c.merge(df_cust, on=&#x27;CustomerID&#x27;)
+df_res = df_res.sort_values(&#x27;Revenue&#x27;, ascending=False)
+name = df_res[&#x27;ContactName&#x27;].iloc[0]
+print(name)</code></pre><h3>Разбор кода</h3><ul><li><code>Discount</code> хранит долю скидки. Фактическая сумма скидки равна цена × количество × доля.</li><li><code>Revenue</code> — цена × количество минус сумма скидки для одной строки заказа.</li><li>Первая группировка суммирует строки в один заказ. Соединение с Orders даёт CustomerID. Вторая группировка суммирует заказы одного клиента.</li><li>Соединение с Customers добавляет ContactName; сортировка и iloc выбирают имя лидера.</li></ul><div class="box say"><strong>Проверенный ответ</strong> Horst Kloss</div><details><summary>Проверь себя: Почему сначала сумма по OrderID, затем сумма по CustomerID?</summary><div>Попробуй ответить вслух и сверься с разбором выше.</div></details></section><section id="task3"><h2>3. Категория с самой большой выручкой</h2><pre><code>df_od[&#x27;Discount_fact&#x27;] = df_od[&#x27;UnitPrice&#x27;] * df_od[&#x27;Quantity&#x27;] * df_od[&#x27;Discount&#x27;]
+df_od[&#x27;Revenue&#x27;] = df_od[&#x27;UnitPrice&#x27;] * df_od[&#x27;Quantity&#x27;] - df_od[&#x27;Discount_fact&#x27;]
+df_p_renamed = df_p.rename(columns={&#x27;UnitPrice&#x27;: &#x27;CurrentUnitPrice&#x27;})
+df_od_renamed = df_od.rename(columns={&#x27;UnitPrice&#x27;: &#x27;OrderUnitPrice&#x27;})
+df_products = df_od_renamed.merge(df_p_renamed, on=&#x27;ProductID&#x27;)
+df_categor = df_products.groupby(&#x27;CategoryName&#x27;)[&#x27;Revenue&#x27;].sum().reset_index()
+df_categor = df_categor.sort_values(&#x27;Revenue&#x27;, ascending=False)
+categor = df_categor[&#x27;CategoryName&#x27;].iloc[0]
+print(categor)</code></pre><h3>Разбор кода</h3><ul><li>Выручка уже рассчитана из цены на момент заказа — из <code>df_od</code>.</li><li><code>rename</code> сохраняет обе цены под понятными названиями после merge.</li><li>Соединение по ProductID добавляет категорию каждому проданному товару.</li><li>Группировка складывает выручку категории, сортировка ставит максимум первым.</li></ul><div class="box say"><strong>Проверенный ответ</strong> Beverages</div><details><summary>Проверь себя: Почему нельзя бездумно брать UnitPrice из Products?</summary><div>Попробуй ответить вслух и сверься с разбором выше.</div></details></section><section id="task4"><h2>4. Выручка категории Confections</h2><pre><code>df_od[&#x27;Discount_fact&#x27;] = df_od[&#x27;UnitPrice&#x27;] * df_od[&#x27;Quantity&#x27;] * df_od[&#x27;Discount&#x27;]
+df_od[&#x27;Revenue&#x27;] = df_od[&#x27;UnitPrice&#x27;] * df_od[&#x27;Quantity&#x27;] - df_od[&#x27;Discount_fact&#x27;]
+df_p_renamed = df_p.rename(columns={&#x27;UnitPrice&#x27;: &#x27;CurrentUnitPrice&#x27;})
+df_od_renamed = df_od.rename(columns={&#x27;UnitPrice&#x27;: &#x27;OrderUnitPrice&#x27;})
+df_products = df_od_renamed.merge(df_p_renamed, on=&#x27;ProductID&#x27;)
+df_categor = df_products.groupby(&#x27;CategoryName&#x27;)[&#x27;Revenue&#x27;].sum().reset_index()
+confections = df_categor[df_categor[&#x27;CategoryName&#x27;] == &#x27;Confections&#x27;]
+revenue = confections[&#x27;Revenue&#x27;].iloc[0]
+print(revenue)</code></pre><h3>Разбор кода</h3><ul><li>После вычисления выручки и объединения по ProductID суммируем её по категориям.</li><li>Сравнение с Confections создаёт булеву маску; внешние скобки оставляют нужную строку.</li><li><code>iloc[0]</code> берёт одно число из столбца Revenue. Сортировка не нужна, поскольку категория известна по названию.</li></ul><div class="box say"><strong>Проверенный ответ</strong> 167357.225</div><details><summary>Проверь себя: Что возвращает выражение df_categor["CategoryName"] == "Confections"?</summary><div>Попробуй ответить вслух и сверься с разбором выше.</div></details></section><section id="task5"><h2>5. Сколько Sales Representative среди клиентов и сотрудников</h2><pre><code>all_titles = pd.concat([df_e[&#x27;Title&#x27;], df_c[&#x27;ContactTitle&#x27;]])
+sales = all_titles[all_titles == &#x27;Sales Representative&#x27;]
+count = sales.count()
+print(count)</code></pre><h3>Разбор кода</h3><ul><li><code>pd.concat</code> ставит две Series с должностями друг под другом.</li><li>Сравнение создаёт булеву маску; фильтр оставляет нужную должность.</li><li><code>count</code> считает непустые значения в получившейся Series.</li></ul><div class="box say"><strong>Проверенный ответ</strong> 23</div><details><summary>Проверь себя: Почему здесь concat, а не merge?</summary><div>Попробуй ответить вслух и сверься с разбором выше.</div></details></section><section id="task6"><h2>6. Месяц с рекордным числом заказов</h2><pre><code>df_o[&#x27;OrderDate&#x27;] = pd.to_datetime(df_o[&#x27;OrderDate&#x27;])
+df_o[&#x27;year&#x27;] = df_o[&#x27;OrderDate&#x27;].dt.year
+df_o[&#x27;month&#x27;] = df_o[&#x27;OrderDate&#x27;].dt.month
+df_month = df_o.groupby([&#x27;year&#x27;, &#x27;month&#x27;])[&#x27;OrderID&#x27;].count().reset_index()
+df_month = df_month.sort_values(&#x27;OrderID&#x27;, ascending=False)
+year = df_month[&#x27;year&#x27;].iloc[0]
+month = df_month[&#x27;month&#x27;].iloc[0]
+print(month, year)</code></pre><h3>Разбор кода</h3><ul><li>Дата преобразуется в тип даты. <code>.dt.year</code> и <code>.dt.month</code> создают столбцы года и месяца.</li><li>Группировка по паре год–месяц не смешивает одинаковые месяцы разных лет.</li><li>После count столбец OrderID содержит количество заказов; сортировка ставит максимум первым.</li></ul><div class="box say"><strong>Проверенный ответ</strong> Апрель 1998 года, 74 заказа</div><details><summary>Проверь себя: Почему группировка только по month дала бы неправильный смысл?</summary><div>Попробуй ответить вслух и сверься с разбором выше.</div></details></section><section id="task7"><h2>7. Заказы 43-й недели 1996 года</h2><pre><code>df_o[&#x27;OrderDate&#x27;] = pd.to_datetime(df_o[&#x27;OrderDate&#x27;])
+df_o[&#x27;year&#x27;] = df_o[&#x27;OrderDate&#x27;].dt.year
+df_o[&#x27;week&#x27;] = df_o[&#x27;OrderDate&#x27;].dt.isocalendar().week
+df_week = df_o[(df_o[&#x27;year&#x27;] == 1996) &amp; (df_o[&#x27;week&#x27;] == 43)]
+count = df_week[&#x27;OrderID&#x27;].count()
+print(count)</code></pre><h3>Разбор кода</h3><ul><li><code>isocalendar().week</code> возвращает номер недели для каждой даты.</li><li>Фильтр оставляет строки, где одновременно год 1996 и неделя 43.</li><li><code>count</code> считает непустые номера заказов в отобранных строках.</li></ul><div class="box say"><strong>Проверенный ответ</strong> 5</div><details><summary>Проверь себя: Что возвращает .dt.isocalendar().week?</summary><div>Попробуй ответить вслух и сверься с разбором выше.</div></details></section><section id="task8"><h2>8. Рекордная месячная выручка одного сотрудника</h2><pre><code>df_o[&#x27;OrderDate&#x27;] = pd.to_datetime(df_o[&#x27;OrderDate&#x27;])
+df_o[&#x27;year&#x27;] = df_o[&#x27;OrderDate&#x27;].dt.year
+df_o[&#x27;month&#x27;] = df_o[&#x27;OrderDate&#x27;].dt.month
+df_od[&#x27;Discount_fact&#x27;] = df_od[&#x27;UnitPrice&#x27;] * df_od[&#x27;Quantity&#x27;] * df_od[&#x27;Discount&#x27;]
+df_od[&#x27;Revenue&#x27;] = df_od[&#x27;UnitPrice&#x27;] * df_od[&#x27;Quantity&#x27;] - df_od[&#x27;Discount_fact&#x27;]
+df_order = df_od.groupby(&#x27;OrderID&#x27;)[&#x27;Revenue&#x27;].sum().reset_index()
+df_order = df_o.merge(df_order, on=&#x27;OrderID&#x27;)
+df_month = df_order.groupby([&#x27;EmployeeID&#x27;, &#x27;year&#x27;, &#x27;month&#x27;])[&#x27;Revenue&#x27;].sum().reset_index()
+record = df_month[&#x27;Revenue&#x27;].max()
+print(record)</code></pre><h3>Разбор кода</h3><ul><li>Выручка рассчитывается по каждой строке и суммируется до уровня заказа.</li><li>merge добавляет к заказной выручке сотрудника и дату.</li><li>Вторая группировка даёт сумму на каждую тройку сотрудник–год–месяц.</li><li>max возвращает рекордную сумму, не имя сотрудника и не дату.</li></ul><div class="box say"><strong>Проверенный ответ</strong> 30990.28</div><details><summary>Проверь себя: Почему в группировке есть и year, и month?</summary><div>Попробуй ответить вслух и сверься с разбором выше.</div></details></section><section id="task9"><h2>9. Сводная таблица: заказы по годам и кварталам</h2><pre><code>df_o[&#x27;OrderDate&#x27;] = pd.to_datetime(df_o[&#x27;OrderDate&#x27;])
+df_o[&#x27;year&#x27;] = df_o[&#x27;OrderDate&#x27;].dt.year
+df_o[&#x27;quarter&#x27;] = df_o[&#x27;OrderDate&#x27;].dt.quarter
+df_pivot = df_o.pivot_table(index=&#x27;year&#x27;, columns=&#x27;quarter&#x27;, values=&#x27;OrderID&#x27;, aggfunc=&#x27;count&#x27;, fill_value=0)
+count = df_pivot.loc[1998, 1]
+print(df_pivot)
+print(count)</code></pre><h3>Разбор кода</h3><ul><li>Год становится меткой строки, квартал — меткой столбца.</li><li>OrderID — подсчитываемое поле, count — способ агрегации, fill_value=0 заполняет пустые ячейки нулём.</li><li><code>loc[1998, 1]</code> берёт значение по меткам года и квартала.</li></ul><div class="box say"><strong>Проверенный ответ</strong> 182 заказа</div><details><summary>Проверь себя: Почему здесь loc[1998, 1], а не iloc[1998, 1]?</summary><div>Попробуй ответить вслух и сверься с разбором выше.</div></details></section><section id="task10"><h2>10. Разница числа заказов по полу сотрудников</h2><pre><code>df_sex = pd.DataFrame({&#x27;TitleOfCourtesy&#x27;: [&#x27;Ms.&#x27;, &#x27;Dr.&#x27;, &#x27;Mrs.&#x27;, &#x27;Mr.&#x27;], &#x27;Sex&#x27;: [&#x27;female&#x27;, &#x27;male&#x27;, &#x27;female&#x27;, &#x27;male&#x27;]})
+df_employee = df_e.merge(df_sex, on=&#x27;TitleOfCourtesy&#x27;)
+df_orders = df_o.merge(df_employee[[&#x27;EmployeeID&#x27;, &#x27;Sex&#x27;]], on=&#x27;EmployeeID&#x27;)
+df_count = df_orders.groupby(&#x27;Sex&#x27;)[&#x27;OrderID&#x27;].count().reset_index()
+difference = df_count[&#x27;OrderID&#x27;].max() - df_count[&#x27;OrderID&#x27;].min()
+print(df_count)
+print(difference)</code></pre><h3>Разбор кода</h3><ul><li>df_sex — таблица соответствия обращения и пола, как в лекции.</li><li>Первое merge добавляет пол сотрудникам, второе — к заказам.</li><li>Группировка считает заказы двух групп; max − min даёт разницу.</li></ul><div class="box say"><strong>Проверенный ответ</strong> female 553, male 277; разница 276</div><details><summary>Проверь себя: Почему соединение идёт сначала по TitleOfCourtesy, потом по EmployeeID?</summary><div>Попробуй ответить вслух и сверься с разбором выше.</div></details></section><section id="task11"><h2>11. Число заказов в пяти диапазонах выручки</h2><pre><code>df_od[&#x27;Discount_fact&#x27;] = df_od[&#x27;UnitPrice&#x27;] * df_od[&#x27;Quantity&#x27;] * df_od[&#x27;Discount&#x27;]
+df_od[&#x27;Revenue&#x27;] = df_od[&#x27;UnitPrice&#x27;] * df_od[&#x27;Quantity&#x27;] - df_od[&#x27;Discount_fact&#x27;]
+df_order = df_od.groupby(&#x27;OrderID&#x27;)[&#x27;Revenue&#x27;].sum().reset_index()
+df_order[&#x27;bins&#x27;] = pd.cut(df_order[&#x27;Revenue&#x27;], 5)
+df_count = df_order.groupby(&#x27;bins&#x27;)[&#x27;OrderID&#x27;].count().reset_index()
+print(df_count)</code></pre><h3>Разбор кода</h3><ul><li>Выручка считается по строкам, затем суммируется по каждому заказу.</li><li>cut разбивает полученные суммы заказов на пять интервалов, записанных в новый столбец.</li><li>Группировка по bins считает количество заказов в каждом интервале.</li></ul><div class="box say"><strong>Проверенный ответ</strong> 750, 60, 9, 9, 2</div><details><summary>Проверь себя: Почему cut нужно применять после суммы по OrderID?</summary><div>Попробуй ответить вслух и сверься с разбором выше.</div></details></section><section id="task12"><h2>12. Строки 7–13 через срез</h2><pre><code>df_slice = df_c[7:14]
+print(df_slice)</code></pre><h3>Разбор кода</h3><ul><li>Срез включает начало 7, но не включает конец 14.</li><li>По примеру лекции это позиции 7–13, всего семь строк. Если преподаватель считает «седьмую строку» с единицы, начало нужно 6.</li></ul><div class="box say"><strong>Проверенный ответ</strong> Семь строк с позициями 7–13</div><details><summary>Проверь себя: Чем выбор по позиции отличается от выбора по метке индекса?</summary><div>Попробуй ответить вслух и сверься с разбором выше.</div></details></section><section id="task13"><h2>13. Категории профессий через apply</h2><pre><code>def grouping_by_profession(title):
+    if &#x27;Sales&#x27; in title:
+        return &#x27;Sales&#x27;
+    if &#x27;Marketing&#x27; in title:
+        return &#x27;Marketing&#x27;
+    return &#x27;Other&#x27;
+
+df_c[&#x27;ProfessionGroup&#x27;] = df_c[&#x27;ContactTitle&#x27;].apply(grouping_by_profession)
+df_count = df_c.groupby(&#x27;ProfessionGroup&#x27;)[&#x27;CustomerID&#x27;].count().reset_index()
+print(df_count)</code></pre><h3>Разбор кода</h3><ul><li>Функция принимает одну должность и возвращает одну из трёх групп.</li><li>apply вызывает её для каждого значения ContactTitle и создаёт Series результатов.</li><li>Присваивание создаёт столбец ProfessionGroup. Группировка считает клиентов каждого типа.</li></ul><div class="box say"><strong>Проверенный ответ</strong> Sales 43, Marketing 19, Other 29</div><details><summary>Проверь себя: Что передаётся в grouping_by_profession при каждом вызове apply?</summary><div>Попробуй ответить вслух и сверься с разбором выше.</div></details></section><section id="vitya"><h2>Вопросы преподавателя: бины и присоединения</h2>
+<h3>Что такое бины</h3>
+<p><strong>Бин</strong> — интервал чисел. Вместо отдельного значения выручки мы записываем, в какой диапазон оно попало. Например, заказы с выручкой 120 и 180 могут попасть в один диапазон «от 100 до 200». Затем можно посчитать, сколько заказов в каждом диапазоне.</p>
+<pre><code>df_order['bins'] = pd.cut(df_order['Revenue'], 5)
+df_count = df_order.groupby('bins')['OrderID'].count().reset_index()</code></pre>
+<p>В задании 11 сначала складываем выручку строк по <code>OrderID</code>, чтобы у каждого заказа была одна общая сумма. Только потом делим <strong>заказы</strong> на интервалы. Если разбить на интервалы строки <code>df_od</code> раньше, получится распределение отдельных товаров внутри заказов.</p>
+<h3>Как формируются границы</h3>
+<ul><li><code>pd.cut(значения, 5)</code> берёт минимум и максимум, делит числовой диапазон на пять интервалов одинаковой ширины и относит каждое значение к одному интервалу. Число значений в разных интервалах может сильно отличаться.</li><li>При числе интервалов pandas немного расширяет край диапазона, чтобы минимальное и максимальное значения попали в бины. По умолчанию правая граница интервала включена: запись <code>(10, 20]</code> означает «больше 10, до 20 включительно».</li><li><code>pd.cut(значения, bins=[0, 100, 500, 1000])</code> использует границы, указанные вручную. Значение за пределами этих границ получит пропуск.</li><li><code>pd.qcut(значения, 5)</code> строит границы по квантилям, стремясь получить примерно одинаковое число наблюдений в каждой группе. Ширина интервалов при этом может различаться.</li></ul>
+<p>Простой пример: выручки <code>1, 2, 3, 4, 100</code>. При двух бинах <code>cut</code> делит диапазон примерно пополам по ширине: четыре маленьких значения окажутся вместе, 100 — отдельно. <code>qcut</code> делит наблюдения по порядку примерно пополам: в группах будет три и два значения.</p>
+<div class="box say"><strong>Фраза для защиты.</strong> «cut делит диапазон значений на интервалы одинаковой ширины, когда передано число бинов. qcut делит по квантилям, чтобы в группах было примерно одинаковое число наблюдений. Бин — это интервал, в который попало значение».</div>
+<div class="box warn"><strong>Нюанс.</strong> Если много одинаковых значений попадает на границы квантилей, <code>qcut</code> может не построить запрошенное число разных интервалов. Не обещай строго одинаковое количество строк в каждом бине.</div>
+<h3>Виды присоединений через merge</h3>
+<p>В лекции перечислены <code>inner</code>, <code>left</code>, <code>right</code>, <code>outer</code>, <code>cross</code>. Для <code>merge()</code> вариант по умолчанию — <code>inner</code>.</p>
+<table><tr><th>Вид</th><th>Какие строки сохраняет</th></tr><tr><td><code>inner</code></td><td>Только ключи, найденные в обеих таблицах.</td></tr><tr><td><code>left</code></td><td>Все строки левой таблицы. Если справа пары нет, правые столбцы будут с пропусками.</td></tr><tr><td><code>right</code></td><td>Все строки правой таблицы. Если слева пары нет, левые столбцы будут с пропусками.</td></tr><tr><td><code>outer</code></td><td>Все ключи из обеих таблиц; недостающие данные заполняются пропусками.</td></tr><tr><td><code>cross</code></td><td>Каждая строка левой таблицы соединяется с каждой строкой правой; общий ключ не задаётся.</td></tr></table>
+<p>Представь, что слева есть клиенты <code>A, B</code>, а справа — заказы только клиента <code>A</code>. <code>inner</code> оставит только <code>A</code>. <code>left</code> оставит <code>A</code> и <code>B</code>; у <code>B</code> поля заказа будут пустыми. Поэтому в лекции <code>left</code> используют, когда хотят увидеть в том числе клиентов без заказов.</p>
+<pre><code>df_result = df_c.merge(df_o, on='CustomerID')
+df_result_left = df_c.merge(df_o, on='CustomerID', how='left')</code></pre>
+<div class="box say"><strong>Фраза для защиты.</strong> «По умолчанию merge делает inner: остаются совпавшие ключи. При left сохраняются все строки таблицы слева, даже если справа совпадения нет; тогда справа появляются пропуски».</div>
+<p class="small">Сверено с лекциями 4 и 5 и документацией pandas: <a href="https://pandas.pydata.org/docs/reference/api/pandas.cut.html">cut</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.qcut.html">qcut</a>, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html">merge</a>.</p>
+</section><section id="defense"><h2>Вопросы преподавателя: короткие ответы</h2><p>Ниже — вопросы по терминам, возвращаемым типам, выбору порядка и конкретным строкам кода. Сначала отвечай вслух, затем раскрывай ответ.</p><details><summary>Что возвращает merge()?</summary><div>Новый DataFrame, в котором строки сопоставлены по указанному ключу. Его надо сохранить в переменную, чтобы использовать дальше.</div></details><details><summary>Чем inner отличается от left?</summary><div>inner оставляет совпавшие ключи обеих таблиц; left сохраняет все строки левой таблицы и заполняет пропусками недостающие данные справа.</div></details><details><summary>Что делает on в merge()?</summary><div>Задаёт название общего ключевого столбца, по значениям которого соединяются строки.</div></details><details><summary>Почему два UnitPrice после объединения — проблема?</summary><div>У них разные смыслы: цена товара в момент заказа и текущая цена товара. Для выручки нужен UnitPrice из Order_details.</div></details><details><summary>Чем concat отличается от merge?</summary><div>В этом задании concat ставит должности друг под другом, а merge соединяет связанные строки по ключу.</div></details><details><summary>Что возвращает pd.to_datetime()?</summary><div>Series с датами; присваивание сохраняет результат в исходный столбец.</div></details><details><summary>Что означает .dt.year?</summary><div>Из каждой даты Series извлекается год. Результат — Series с годами.</div></details><details><summary>Зачем группировать по году и месяцу одновременно?</summary><div>Чтобы, например, апрель 1997 и апрель 1998 оставались разными группами.</div></details><details><summary>Что возвращает .dt.isocalendar().week?</summary><div>Series с номерами недель по календарю ISO.</div></details><details><summary>Что делают index, columns, values, aggfunc в pivot_table?</summary><div>index — метки строк, columns — метки столбцов, values — агрегируемое поле, aggfunc — операция, например count.</div></details><details><summary>Чем loc отличается от iloc?</summary><div>loc выбирает по метке индекса, iloc — по порядковой позиции. После сортировки метки могут остаться прежними, а позиции строк меняются.</div></details><details><summary>Почему в задаче 9 используется loc[1998, 1]?</summary><div>1998 — метка строки года, 1 — метка столбца первого квартала.</div></details><details><summary>Что возвращает pd.cut(..., 5)?</summary><div>Для каждого числа возвращает соответствующий интервал из пяти интервалов одинаковой ширины по диапазону значений.</div></details><details><summary>Чем cut отличается от qcut?</summary><div>cut делит диапазон значений на интервалы; qcut стремится распределить близкое число наблюдений по интервалам.</div></details><details><summary>Что делает apply() для Series?</summary><div>Вызывает переданную функцию для каждого значения Series и возвращает Series результатов.</div></details><details><summary>Чем count отличается от len?</summary><div>count считает непустые значения выбранного столбца, len(DataFrame) считает строки таблицы.</div></details><details><summary>Что возвращает reset_index()?</summary><div>Новый DataFrame, в котором прежние метки индекса стали обычными столбцами, если не задано иное.</div></details><details><summary>Почему сначала фильтруем год, потом группируем?</summary><div>Потому что сумма после группировки по сотруднику уже объединяет заказы разных дат и сама по себе не хранит даты каждого заказа.</div></details><details><summary>Что делает head(5) после сортировки по убыванию?</summary><div>Возвращает первые пять строк отсортированного результата — здесь пять лидеров.</div></details><details><summary>Что значит Sales Representative в concat задании?</summary><div>Это точное строковое значение должности. Сравнение создаёт маску, а фильтрация оставляет совпадения.</div></details><details><summary>Чем уникальные клиенты отличаются от числа заказов?</summary><div>unique показывает сами разные ID, nunique считает их число, count считает непустые ID во всех строках, включая повторные заказы.</div></details></section><section id="write"><h2>Что могут попросить написать или объяснить</h2><h3>Топ-5 сотрудников по выручке за указанный год</h3><p>Это пример вопроса преподавателя из прошлой защиты. Важны порядок действий и смысл аргументов.</p><pre><code>df_o[&#x27;OrderDate&#x27;] = pd.to_datetime(df_o[&#x27;OrderDate&#x27;])
+df_od[&#x27;Revenue&#x27;] = df_od[&#x27;UnitPrice&#x27;] * df_od[&#x27;Quantity&#x27;] * (1 - df_od[&#x27;Discount&#x27;])
+df_order = df_od.groupby(&#x27;OrderID&#x27;)[&#x27;Revenue&#x27;].sum().reset_index()
+df_orders = df_o.merge(df_order, on=&#x27;OrderID&#x27;)
+df_year = df_orders[df_orders[&#x27;OrderDate&#x27;].dt.year == 1997]
+df_top = df_year.groupby(&#x27;EmployeeID&#x27;)[&#x27;Revenue&#x27;].sum().reset_index()
+df_top = df_top.sort_values(&#x27;Revenue&#x27;, ascending=False).head(5)
+print(df_top)</code></pre><p>Расскажи порядок: сначала дата и выручка одной строки, затем выручка заказа, соединение с заказами, фильтр года, сумма по сотрудникам, сортировка и первые пять строк. В <code>groupby('EmployeeID')</code> задаём, <strong>по кому</strong> считаем. В <code>['Revenue']</code> выбираем, <strong>что</strong> суммируем. <code>sum()</code> — операция. <code>sort_values(..., ascending=False)</code> ставит лидеров сверху. <code>head(5)</code> берёт пятёрку.</p><div class="box warn"><strong>Слова имеют значение</strong> Если спрашивают продажи, суммируй Revenue. Столбец Freight относится к стоимости доставки в этих таблицах и не является выручкой от продаж.</div><p>Если числовой столбец в новом файле прочитался как текст, перед суммой его преобразуют через <code>pd.to_numeric()</code>. В приложенных CSV <code>UnitPrice</code>, <code>Quantity</code>, <code>Discount</code> и <code>Freight</code> уже имеют числовые типы, поэтому в основном коде такого шага нет.</p><h3>Ещё короткие задания на доске</h3><details><summary>Посчитать число разных клиентов у каждого сотрудника.</summary><div><pre><code>df_result = df_o.groupby(&#x27;EmployeeID&#x27;)[&#x27;CustomerID&#x27;].nunique().reset_index()
+print(df_result)</code></pre></div></details><details><summary>Посчитать суммарную выручку по каждому клиенту.</summary><div><pre><code>df_result = df_orders.groupby(&#x27;CustomerID&#x27;)[&#x27;Revenue&#x27;].sum().reset_index()
+print(df_result)</code></pre></div></details><details><summary>Вывести первые пять сотрудников после сортировки по выручке.</summary><div><pre><code>df_top = df_result.sort_values(&#x27;Revenue&#x27;, ascending=False).head(5)
+print(df_top)</code></pre></div></details><details><summary>Показать год и месяц из даты заказа.</summary><div><pre><code>df_o[&#x27;OrderDate&#x27;] = pd.to_datetime(df_o[&#x27;OrderDate&#x27;])
+df_o[&#x27;year&#x27;] = df_o[&#x27;OrderDate&#x27;].dt.year
+df_o[&#x27;month&#x27;] = df_o[&#x27;OrderDate&#x27;].dt.month</code></pre></div></details><details><summary>Показать первые семь строк после строки с позицией 7.</summary><div><pre><code>df_slice = df_c.iloc[7:14]
+print(df_slice)</code></pre></div></details><p class="small">Примеры с <code>df_orders</code> и <code>df_result</code> предполагают, что эти переменные уже получены строками выше. На защите сначала назови исходные таблицы и способ расчёта выручки.</p></section></main></body></html>

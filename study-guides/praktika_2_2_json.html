@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Практика 2.2 — JSON</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --ok: #047857;
+      --ok-soft: #d1fae5;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --bad: #b91c1c;
+      --bad-soft: #fee2e2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+      color: white;
+      padding: 34px 18px 28px;
+    }
+
+    header .wrap, main, nav .wrap {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 6vw, 3rem);
+      line-height: 1.15;
+    }
+
+    header p {
+      margin: 0;
+      max-width: 850px;
+      opacity: 0.94;
+      font-size: 1.05rem;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    nav .wrap {
+      padding: 10px 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    nav a {
+      color: var(--accent);
+      text-decoration: none;
+      background: var(--accent-soft);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 650;
+    }
+
+    main { padding: 18px 14px 50px; }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin: 0 0 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.55rem;
+      line-height: 1.25;
+      color: #111827;
+    }
+
+    h3 {
+      margin: 24px 0 8px;
+      font-size: 1.15rem;
+      color: #111827;
+    }
+
+    p { margin: 10px 0; }
+    ul, ol { padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    code {
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-family: "SF Mono", Consolas, monospace;
+      font-size: 0.93em;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 15px;
+      border-radius: 12px;
+      overflow-x: auto;
+      line-height: 1.5;
+      font-size: 0.94rem;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      display: block;
+      overflow-x: auto;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: #f3f4f6; }
+
+    .box {
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      border: 1px solid transparent;
+    }
+
+    .say {
+      background: var(--ok-soft);
+      border-color: #a7f3d0;
+    }
+
+    .say strong { color: var(--ok); }
+
+    .warn {
+      background: var(--warn-soft);
+      border-color: #fde68a;
+    }
+
+    .warn strong { color: var(--warn); }
+
+    .mistake {
+      background: var(--bad-soft);
+      border-color: #fecaca;
+    }
+
+    .mistake strong { color: var(--bad); }
+
+    .note {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-weight: 700;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .question {
+      border-left: 4px solid var(--accent);
+      background: #f8fafc;
+      padding: 12px 14px;
+      margin: 12px 0;
+      border-radius: 0 12px 12px 0;
+    }
+
+    .question p { margin: 6px 0; }
+
+    .small { color: var(--muted); font-size: 0.95rem; }
+
+    @media (max-width: 720px) {
+      section { padding: 17px; border-radius: 15px; }
+      .grid { grid-template-columns: 1fr; }
+      pre { font-size: 0.86rem; }
+      th, td { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Практика 2.2 — JSON</h1>
+    <p>Шпаргалка для пересдачи: теория из лекции, ручная запись JSON, функции модуля <code>json</code>, типичные ошибки и готовые ответы для защиты.</p>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#base">Основа</a>
+    <a href="#formats">TXT, CSV, JSON</a>
+    <a href="#syntax">Синтаксис</a>
+    <a href="#types">Типы</a>
+    <a href="#serialization">Сериализация</a>
+    <a href="#functions">Функции</a>
+    <a href="#params">Параметры</a>
+    <a href="#mistakes">Мои ошибки</a>
+    <a href="#defense">Вопросы</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="base">
+  <h2>1. Что такое JSON</h2>
+  <p><strong>JSON</strong> — JavaScript Object Notation, текстовый формат для хранения и передачи структурированных данных.</p>
+  <p>Хотя название связано с JavaScript, JSON не зависит от конкретного языка программирования. Его понимают Python, JavaScript, Java, C#, Go и многие другие языки.</p>
+
+  <div class="box note">
+    <span class="tag">Аналогия</span>
+    <p>JSON — это общий язык между программами. Одна программа может быть написана на Python, другая — на JavaScript, но обе смогут прочитать один и тот же JSON.</p>
+  </div>
+
+  <h3>Где применяется JSON</h3>
+  <ul>
+    <li><strong>API</strong> — сервер отправляет данные сайту или приложению;</li>
+    <li><strong>конфигурационные файлы</strong> — хранение настроек программ;</li>
+    <li><strong>NoSQL-базы данных</strong> — например, MongoDB;</li>
+    <li><strong>логи</strong> — структурированные записи о событиях;</li>
+    <li><strong>обмен данными</strong> между разными сервисами.</li>
+  </ul>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«JSON — это независимый от языка текстовый формат хранения и передачи структурированных данных. Он применяется в API, конфигурационных файлах, NoSQL-базах, логах и при обмене данными между программами».</p>
+  </div>
+</section>
+
+<section id="formats">
+  <h2>2. Чем JSON отличается от TXT и CSV</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Формат</th>
+        <th>Что хранит</th>
+        <th>Структура</th>
+        <th>Главное отличие</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>TXT</code></td>
+        <td>просто текст</td>
+        <td>строгой структуры нет</td>
+        <td>программа сама должна придумывать, как понимать текст</td>
+      </tr>
+      <tr>
+        <td><code>CSV</code></td>
+        <td>табличные данные</td>
+        <td>строки и столбцы через разделитель</td>
+        <td>подходит для плоских таблиц, но плохо хранит вложенность</td>
+      </tr>
+      <tr>
+        <td><code>JSON</code></td>
+        <td>структурированные данные</td>
+        <td>объекты, массивы, вложенность</td>
+        <td>хранит пары «ключ — значение» и восстанавливает типы при десериализации</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box warn">
+    <strong>Важная точность:</strong>
+    <p>CSV можно сравнить с Excel только как аналогию. Excel — программа и формат книг, а CSV — именно текстовый формат табличных данных.</p>
+  </div>
+
+  <div class="box say">
+    <strong>Готовый ответ:</strong>
+    <p>«TXT, CSV и JSON — текстовые форматы, но они по-разному организуют данные. TXT не задаёт строгой структуры. CSV предназначен для табличных данных: строки являются записями, а столбцы отделяются разделителем. JSON хранит пары “ключ — значение”, массивы и вложенные объекты. После чтения через <code>load()</code> или <code>loads()</code> значения преобразуются в соответствующие типы Python».</p>
+  </div>
+</section>
+
+<section id="syntax">
+  <h2>3. Правила ручной записи JSON</h2>
+
+  <h3>Основные правила</h3>
+  <ol>
+    <li>Объект записывается в фигурных скобках: <code>{"name": "Nikita"}</code>.</li>
+    <li>Массив записывается в квадратных скобках: <code>["Python", "SQL"]</code>.</li>
+    <li>Ключи и строки — только в двойных кавычках.</li>
+    <li>Между ключом и значением ставится двоеточие.</li>
+    <li>Элементы разделяются запятыми.</li>
+    <li>Логические значения пишутся маленькими: <code>true</code>, <code>false</code>.</li>
+    <li>Отсутствие значения — <code>null</code>.</li>
+    <li>Запятая после последнего элемента запрещена.</li>
+  </ol>
+
+  <h3>Валидный JSON</h3>
+  <pre><code>{
+  "name": "Nikita",
+  "age": 20,
+  "skills": ["Python", "SQL"],
+  "address": {
+    "city": "Moscow"
+  },
+  "isStudent": false,
+  "middleName": null
+}</code></pre>
+
+  <h3>Невалидный Python-вариант</h3>
+  <pre><code>[
+  {'name': 'Nikita', 'age': 20,},
+  {'name': 'Ivan', 'isStudent': False, 'middleName': None}
+]</code></pre>
+
+  <h3>Исправленный JSON</h3>
+  <pre><code>[
+  {"name": "Nikita", "age": 20},
+  {"name": "Ivan", "isStudent": false, "middleName": null}
+]</code></pre>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«JSON строже Python-словаря: ключи и строки записываются только в двойных кавычках, логические значения пишутся как <code>true</code> и <code>false</code>, отсутствие значения — <code>null</code>, а запятая после последнего элемента недопустима».</p>
+  </div>
+</section>
+
+<section id="types">
+  <h2>4. Типы JSON и соответствие типам Python</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>JSON</th>
+        <th>Пример</th>
+        <th>Python после <code>loads()</code></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>объект</td>
+        <td><code>{"age": 20}</code></td>
+        <td><code>dict</code></td>
+      </tr>
+      <tr>
+        <td>массив</td>
+        <td><code>[1, 2, 3]</code></td>
+        <td><code>list</code></td>
+      </tr>
+      <tr>
+        <td>строка</td>
+        <td><code>"Nikita"</code></td>
+        <td><code>str</code></td>
+      </tr>
+      <tr>
+        <td>число</td>
+        <td><code>20</code></td>
+        <td><code>int</code></td>
+      </tr>
+      <tr>
+        <td>число</td>
+        <td><code>20.5</code></td>
+        <td><code>float</code></td>
+      </tr>
+      <tr>
+        <td>логическое значение</td>
+        <td><code>true</code>, <code>false</code></td>
+        <td><code>True</code>, <code>False</code> (<code>bool</code>)</td>
+      </tr>
+      <tr>
+        <td><code>null</code></td>
+        <td><code>null</code></td>
+        <td><code>None</code> (<code>NoneType</code>)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Почему JSON текстовый, но число становится <code>int</code></h3>
+  <p>Внутри JSON всё записано текстом. Но синтаксис различает типы:</p>
+  <ul>
+    <li><code>"20"</code> — строка, потому что есть кавычки;</li>
+    <li><code>20</code> — число, потому что кавычек нет.</li>
+  </ul>
+  <p>Функция <code>loads()</code> разбирает текст и восстанавливает соответствующий тип Python.</p>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«JSON — текстовый формат, поэтому данные записаны символами. При десериализации <code>loads()</code> разбирает синтаксис и создаёт соответствующие типы Python: объект становится <code>dict</code>, массив — <code>list</code>, строка — <code>str</code>, число — <code>int</code> или <code>float</code>, логическое значение — <code>bool</code>, а <code>null</code> — <code>None</code>».</p>
+  </div>
+
+  <h3>Что не входит в JSON напрямую</h3>
+  <ul>
+    <li><strong>кортеж</strong> — сериализуется как массив, обратно становится списком;</li>
+    <li><strong>множество</strong> — вызывает <code>TypeError</code>;</li>
+    <li><strong>дата и время</strong> — обычно записываются строкой;</li>
+    <li><strong>нестроковые ключи объекта</strong> — в JSON ключи только строки.</li>
+  </ul>
+
+  <pre><code>import json
+
+json.dumps((1, 2))       # '[1, 2]'
+json.loads('[1, 2]')     # [1, 2] — уже список, не кортеж
+
+json.dumps({1, 2})       # TypeError: Object of type set is not JSON serializable
+</code></pre>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«В JSON нет отдельного типа для кортежа, поэтому кортеж сериализуется как массив, а после десериализации становится списком. Множеству в JSON нет соответствия, поэтому при его сериализации возникает <code>TypeError</code>».</p>
+  </div>
+</section>
+
+<section id="serialization">
+  <h2>5. Сериализация и десериализация</h2>
+
+  <p><strong>Сериализация</strong> — преобразование объекта Python в JSON для сохранения или передачи.</p>
+  <p><strong>Десериализация</strong> — обратное восстановление объекта Python из JSON.</p>
+
+  <div class="box note">
+    <span class="tag">Аналогия со шкафом</span>
+    <p>Сериализация — разобрать шкаф и упаковать его для перевозки. Десериализация — распаковать детали и собрать шкаф обратно.</p>
+  </div>
+
+  <h3>Схема со строкой</h3>
+  <pre><code>Python-объект → dumps() → JSON-строка → loads() → Python-объект</code></pre>
+
+  <h3>Схема с файлом</h3>
+  <pre><code>Python-объект → dump() → файл с JSON → load() → Python-объект</code></pre>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«Сериализация преобразует объект из памяти Python в текстовое представление JSON. Десериализация разбирает JSON и восстанавливает соответствующий объект Python. В модуле <code>json</code> сериализацию выполняют <code>dump()</code> и <code>dumps()</code>, а десериализацию — <code>load()</code> и <code>loads()</code>».</p>
+  </div>
+</section>
+
+<section id="functions">
+  <h2>6. Четыре функции модуля <code>json</code></h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Функция</th>
+        <th>Что принимает</th>
+        <th>Что делает</th>
+        <th>Результат</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>loads(json_string)</code></td>
+        <td>JSON-строку</td>
+        <td>десериализация</td>
+        <td>объект Python</td>
+      </tr>
+      <tr>
+        <td><code>load(file)</code></td>
+        <td>открытый файл с JSON</td>
+        <td>десериализация</td>
+        <td>объект Python</td>
+      </tr>
+      <tr>
+        <td><code>dumps(obj)</code></td>
+        <td>объект Python</td>
+        <td>сериализация</td>
+        <td>JSON-строка</td>
+      </tr>
+      <tr>
+        <td><code>dump(obj, file)</code></td>
+        <td>объект Python и открытый файл</td>
+        <td>сериализация</td>
+        <td>записывает JSON в файл</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Буква <code>s</code> означает <strong>string</strong> — строка.</p>
+
+  <h3>Работа со строкой</h3>
+  <pre><code>import json
+
+json_text = '{"name": "Nikita", "age": 20}'
+
+data = json.loads(json_text)
+print(data)        # {'name': 'Nikita', 'age': 20}
+print(type(data))  # &lt;class 'dict'&gt;
+
+new_text = json.dumps(data, ensure_ascii=False)
+print(new_text)    # {"name": "Nikita", "age": 20}
+</code></pre>
+
+  <h3>Работа с файлом</h3>
+  <pre><code>import json
+
+with open('data.json', encoding='utf-8') as file:
+    data = json.load(file)
+
+data['age'] = 21
+
+with open('data.json', 'w', encoding='utf-8') as file:
+    json.dump(data, file, ensure_ascii=False, indent=4)
+</code></pre>
+
+  <div class="box say">
+    <strong>Готовый ответ:</strong>
+    <p>«<code>loads()</code> десериализует JSON-строку и возвращает объект Python. <code>load()</code> читает JSON из файлового объекта и тоже возвращает объект Python. <code>dumps()</code> сериализует объект Python и возвращает JSON-строку. <code>dump()</code> сериализует объект Python и записывает результат в открытый файл».</p>
+  </div>
+</section>
+
+<section id="params">
+  <h2>7. Параметры сериализации</h2>
+
+  <h3><code>ensure_ascii=False</code></h3>
+  <p>По умолчанию русские буквы преобразуются в Unicode-последовательности:</p>
+  <pre><code>data = {"name": "Никита"}
+
+print(json.dumps(data))
+# {"name": "\u041d\u0438\u043a\u0438\u0442\u0430"}
+
+print(json.dumps(data, ensure_ascii=False))
+# {"name": "Никита"}
+</code></pre>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«По умолчанию используется <code>ensure_ascii=True</code>, поэтому не-ASCII-символы, включая кириллицу, записываются как Unicode-последовательности <code>\u...</code>. Параметр <code>ensure_ascii=False</code> отключает это экранирование и оставляет символы читаемыми».</p>
+  </div>
+
+  <h3><code>indent=4</code></h3>
+  <p>Задаёт отступ в четыре пробела на каждый уровень вложенности. Данные не меняются, меняется только внешний вид.</p>
+  <pre><code>print(json.dumps(data, ensure_ascii=False, indent=4))</code></pre>
+
+  <div class="box warn">
+    <strong>Частая ошибка:</strong>
+    <p>Цифра <code>4</code> означает не «четыре строки», а четыре пробела отступа на каждый уровень вложенности.</p>
+  </div>
+
+  <h3><code>sort_keys=True</code></h3>
+  <p>Сортирует ключи лексикографически, то есть по алфавиту. Связь «ключ → значение» не меняется.</p>
+  <pre><code>data = {"b": 2, "a": 1}
+
+print(json.dumps(data, sort_keys=True))
+# {"a": 1, "b": 2}
+</code></pre>
+
+  <h3><code>separators=(",", ":")</code></h3>
+  <pre><code>separators=(",", ":")
+#           │     └─ разделитель между ключом и значением
+#           └─────── разделитель между элементами
+</code></pre>
+  <pre><code>print(json.dumps({"a": 1, "b": 2}, separators=(",", ":")))
+# {"a":1,"b":2}
+</code></pre>
+  <p>Так JSON становится компактнее, потому что убираются пробелы.</p>
+</section>
+
+<section id="mistakes">
+  <h2>8. Где я ошибся и как теперь отвечать</h2>
+
+  <div class="box mistake">
+    <strong>Ошибка 1. «<code>load()</code> — из словаря в список»</strong>
+    <p>Нет. <code>load()</code> не превращает словарь в список. Он читает JSON из открытого файла и возвращает соответствующий объект Python.</p>
+    <p><strong>Правильно:</strong> <code>load()</code> — из файла с JSON в объект Python.</p>
+  </div>
+
+  <div class="box mistake">
+    <strong>Ошибка 2. «После <code>loads()</code> остаются типы JSON»</strong>
+    <p>Нет. После <code>loads()</code> данные уже становятся типами Python.</p>
+    <p><strong>Правильно:</strong> массив → <code>list</code>, объект → <code>dict</code>, строка → <code>str</code>, число → <code>int</code>/<code>float</code>, <code>true</code> → <code>True</code>, <code>null</code> → <code>None</code>.</p>
+  </div>
+
+  <div class="box mistake">
+    <strong>Ошибка 3. «Кортеж при сериализации становится множеством»</strong>
+    <p>Нет. Кортеж становится JSON-массивом, а после обратного чтения — списком Python.</p>
+    <p><strong>Правильно:</strong> <code>tuple</code> → JSON array → <code>list</code>. Множество <code>set</code> сериализовать нельзя.</p>
+  </div>
+
+  <div class="box mistake">
+    <strong>Ошибка 4. Лишняя запятая в JSON</strong>
+    <pre><code>{"age": 20,}</code></pre>
+    <p>Такой JSON невалиден. В Python такая запятая допустима, а в JSON — нет.</p>
+    <p><strong>Правильно:</strong> <code>{"age": 20}</code>.</p>
+  </div>
+
+  <div class="box mistake">
+    <strong>Ошибка 5. «<code>loads()</code> не принимает строку»</strong>
+    <p>Нет. <code>loads()</code> именно принимает строку, но эта строка должна содержать валидный JSON.</p>
+    <pre><code>json.loads('{"age": 20}')   # работает
+json.loads('{"age": 20,}')  # JSONDecodeError
+</code></pre>
+  </div>
+
+  <div class="box mistake">
+    <strong>Ошибка 6. «<code>indent=4</code> означает четыре строки»</strong>
+    <p>Нет. Это четыре пробела отступа на каждый уровень вложенности.</p>
+  </div>
+
+  <div class="box mistake">
+    <strong>Ошибка 7. Неполное объяснение <code>import numpy as np</code>/<code>import json</code></strong>
+    <p>Нужно говорить не только «импортирует библиотеку», но и «присваивает псевдоним, через который вызываются функции».</p>
+  </div>
+</section>
+
+<section id="defense">
+  <h2>9. Быстрые вопросы и ответы для пересдачи</h2>
+
+  <div class="question">
+    <p><strong>Что такое JSON?</strong></p>
+    <p>Текстовый, независимый от языка формат хранения и передачи структурированных данных.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Чем JSON отличается от TXT и CSV?</strong></p>
+    <p>TXT не имеет строгой структуры, CSV хранит табличные данные, а JSON поддерживает пары «ключ — значение», массивы и вложенные объекты.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Какие шесть типов есть в JSON?</strong></p>
+    <p>Объект, массив, строка, число, логическое значение <code>true/false</code> и <code>null</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Во что превращаются типы JSON в Python?</strong></p>
+    <p>Объект → <code>dict</code>, массив → <code>list</code>, строка → <code>str</code>, число → <code>int</code>/<code>float</code>, логическое значение → <code>bool</code>, <code>null</code> → <code>None</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что такое сериализация?</strong></p>
+    <p>Преобразование объекта Python в JSON для сохранения или передачи.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что такое десериализация?</strong></p>
+    <p>Разбор JSON и восстановление соответствующего объекта Python.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Чем <code>dump()</code> отличается от <code>dumps()</code>?</strong></p>
+    <p><code>dump()</code> записывает JSON в файл, а <code>dumps()</code> возвращает JSON-строку.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Чем <code>load()</code> отличается от <code>loads()</code>?</strong></p>
+    <p><code>load()</code> читает JSON из открытого файла, а <code>loads()</code> разбирает готовую JSON-строку.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Почему <code>{"age": 20,}</code> невалиден?</strong></p>
+    <p>Потому что в JSON нельзя ставить запятую после последнего элемента.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что делает <code>ensure_ascii=False</code>?</strong></p>
+    <p>Оставляет кириллицу и другие не-ASCII-символы читаемыми, не заменяя их последовательностями <code>\u...</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что делает <code>indent=4</code>?</strong></p>
+    <p>Задаёт отступ в четыре пробела на каждый уровень вложенности. Меняет только внешний вид, не данные.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что делает <code>sort_keys=True</code>?</strong></p>
+    <p>Сортирует ключи объекта по алфавиту при сериализации, не изменяя соответствия ключей и значений.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что делает <code>separators=(",", ":")</code>?</strong></p>
+    <p>Первый разделитель ставится между элементами, второй — между ключом и значением. Так можно убрать пробелы и сделать JSON компактнее.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что произойдёт с кортежем?</strong></p>
+    <p>Он сериализуется как JSON-массив, а после десериализации станет списком.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что произойдёт с множеством?</strong></p>
+    <p>Возникнет <code>TypeError</code>, потому что множество не имеет соответствия в JSON.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что вызовет ошибку в <code>loads()</code>?</strong></p>
+    <p>Строка с невалидным JSON, например с одинарными кавычками или висячей запятой. Возникает <code>JSONDecodeError</code>.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Практика 3.1 — NumPy</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --ok: #047857;
+      --ok-soft: #d1fae5;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --bad: #b91c1c;
+      --bad-soft: #fee2e2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f766e, #14b8a6);
+      color: white;
+      padding: 34px 18px 28px;
+    }
+
+    header .wrap, main, nav .wrap {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 6vw, 3rem);
+      line-height: 1.15;
+    }
+
+    header p {
+      margin: 0;
+      max-width: 900px;
+      opacity: 0.95;
+      font-size: 1.05rem;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    nav .wrap {
+      padding: 10px 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    nav a {
+      color: #0f766e;
+      text-decoration: none;
+      background: #ccfbf1;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 650;
+    }
+
+    main { padding: 18px 14px 55px; }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin: 0 0 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.5rem;
+      line-height: 1.25;
+      color: #111827;
+    }
+
+    h3 {
+      margin: 24px 0 8px;
+      font-size: 1.14rem;
+      color: #111827;
+    }
+
+    p { margin: 10px 0; }
+    ul, ol { padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    code {
+      background: #ecfeff;
+      color: #155e75;
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-family: "SF Mono", Consolas, monospace;
+      font-size: 0.93em;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 15px;
+      border-radius: 12px;
+      overflow-x: auto;
+      line-height: 1.5;
+      font-size: 0.94rem;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      display: block;
+      overflow-x: auto;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: #f3f4f6; }
+
+    .box {
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      border: 1px solid transparent;
+    }
+
+    .say {
+      background: var(--ok-soft);
+      border-color: #a7f3d0;
+    }
+
+    .say strong { color: var(--ok); }
+
+    .warn {
+      background: var(--warn-soft);
+      border-color: #fde68a;
+    }
+
+    .warn strong { color: var(--warn); }
+
+    .mistake {
+      background: var(--bad-soft);
+      border-color: #fecaca;
+    }
+
+    .mistake strong { color: var(--bad); }
+
+    .note {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ccfbf1;
+      color: #0f766e;
+      font-weight: 700;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .task {
+      border-left: 4px solid #14b8a6;
+      background: #f8fafc;
+      padding: 12px 14px;
+      margin: 14px 0;
+      border-radius: 0 12px 12px 0;
+    }
+
+    .question {
+      border-left: 4px solid var(--accent);
+      background: #f8fafc;
+      padding: 12px 14px;
+      margin: 12px 0;
+      border-radius: 0 12px 12px 0;
+    }
+
+    .question p, .task p { margin: 6px 0; }
+    .small { color: var(--muted); font-size: 0.95rem; }
+
+    @media (max-width: 720px) {
+      section { padding: 17px; border-radius: 15px; }
+      pre { font-size: 0.86rem; }
+      th, td { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Практика 3.1 — NumPy</h1>
+    <p>Полная шпаргалка по лекции и практике: массивы, срезы, булевы маски, функции NumPy, статистика, нормализация и выбросы. Отдельно отмечены ошибки, которые легко повторить.</p>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#base">Основа</a>
+    <a href="#indexing">Индексы и срезы</a>
+    <a href="#boolean">Булевы маски</a>
+    <a href="#where">where и copysign</a>
+    <a href="#stats">Статистика</a>
+    <a href="#scaling">Нормализация</a>
+    <a href="#iqr">IQR</a>
+    <a href="#tasks">Все задачи</a>
+    <a href="#mistakes">Мои ошибки</a>
+    <a href="#defense">Вопросы</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="base">
+  <h2>1. Что такое NumPy и <code>ndarray</code></h2>
+
+  <p><strong>NumPy</strong> — Numerical Python, библиотека для быстрых численных вычислений и работы с массивами.</p>
+
+  <pre><code>import numpy as np</code></pre>
+
+  <p>Эта строка импортирует библиотеку NumPy и присваивает ей общепринятый псевдоним <code>np</code>. Дальше функции вызываются через него: <code>np.array()</code>, <code>np.zeros()</code>, <code>np.where()</code>.</p>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«<code>import numpy as np</code> импортирует библиотеку NumPy под общепринятым псевдонимом <code>np</code>, через который вызываются её функции».</p>
+  </div>
+
+  <h3>Что такое <code>ndarray</code></h3>
+  <p><code>ndarray</code> — многомерный однородный массив NumPy. Однородный означает, что элементы хранятся одного типа.</p>
+
+  <pre><code>arr = np.array([[1, 2, 3],
+                [4, 5, 6]])</code></pre>
+
+  <ul>
+    <li><code>arr.ndim</code> — количество измерений;</li>
+    <li><code>arr.shape</code> — размер по каждому измерению;</li>
+    <li><code>arr.dtype</code> — тип элементов массива.</li>
+  </ul>
+
+  <pre><code>arr.ndim   # 2
+arr.shape  # (2, 3)
+arr.dtype  # dtype('int64')</code></pre>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«<code>ndarray</code> — однородный многомерный массив NumPy. <code>ndim</code> показывает количество измерений, <code>shape</code> — размер каждого измерения в виде кортежа, а <code>dtype</code> — тип элементов».</p>
+  </div>
+
+  <h3>Почему NumPy быстрый</h3>
+  <p>NumPy применяет операции сразу ко всему массиву без явного цикла <code>for</code>. Это называется <strong>векторизацией</strong>.</p>
+
+  <pre><code>a = np.array([1, 2, 3])
+b = np.array([10, 20, 30])
+
+a * b
+# [10 40 90]</code></pre>
+
+  <p>Оператор <code>*</code> для массивов одинаковой формы выполняет <strong>поэлементное умножение</strong>, а не математическое умножение матриц.</p>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«Для <code>ndarray</code> оператор <code>*</code> выполняет поэлементное умножение: элемент первого массива умножается на элемент второго массива с теми же индексами. Математическое произведение матриц выполняется оператором <code>@</code> или <code>np.matmul()</code>».</p>
+  </div>
+</section>
+
+<section id="indexing">
+  <h2>2. Индексация и срезы</h2>
+
+  <h3>Индексы начинаются с нуля</h3>
+  <pre><code>arr = np.array([[1, 2, 3, 4],
+                [5, 6, 7, 8],
+                [9, 10, 11, 12],
+                [13, 14, 15, 16]])</code></pre>
+
+  <ul>
+    <li><code>arr[1]</code> — вторая строка: <code>[5 6 7 8]</code>;</li>
+    <li><code>arr[:, 2]</code> — третий столбец: <code>[3 7 11 15]</code>;</li>
+    <li><code>arr[1, 2]</code> — элемент второй строки и третьего столбца: <code>7</code>.</li>
+  </ul>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«При индексации двумерного массива сначала указывается индекс строки, затем индекс столбца. Нумерация начинается с нуля».</p>
+  </div>
+
+  <h3>Формат среза</h3>
+  <pre><code>start:stop:step</code></pre>
+
+  <ul>
+    <li><code>start</code> — начальный индекс;</li>
+    <li><code>stop</code> — остановиться перед этим индексом;</li>
+    <li><code>step</code> — шаг выбора.</li>
+  </ul>
+
+  <pre><code>arr[:, 1::2]  # все строки; столбцы с индексами 1 и 3
+arr[::2, :]   # строки с индексами 0 и 2; все столбцы
+arr[2:, :2]   # строки с индекса 2 до конца; столбцы 0 и 1</code></pre>
+
+  <div class="box warn">
+    <strong>Запомнить:</strong>
+    <p><code>1::2</code> означает: начать с индекса 1, идти до конца, брать каждый второй элемент. <code>:2</code> означает: взять индексы 0 и 1, потому что индекс 2 не включается.</p>
+  </div>
+
+  <h3>Трёхмерный массив</h3>
+  <p>Трёхмерный массив можно представить как стопку матриц:</p>
+
+  <pre><code>tensor.shape  # (3, 3, 3)
+# 3 матрицы, в каждой 3 строки и 3 столбца
+
+tensor[:, :2, :2]</code></pre>
+
+  <ul>
+    <li>первый <code>:</code> — взять все матрицы;</li>
+    <li>первый <code>:2</code> — взять первые две строки каждой матрицы;</li>
+    <li>второй <code>:2</code> — взять первые два столбца каждой матрицы.</li>
+  </ul>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«При работе с трёхмерным массивом первое измерение выбирает матрицу, второе — строку, третье — столбец. Срезы указываются отдельно для каждого измерения».</p>
+  </div>
+
+  <h3>Срез — представление, а не копия</h3>
+  <pre><code>part = arr[:2]
+part[0, 0] = 999   # изменит и исходный arr
+
+part = arr[:2].copy()
+part[0, 0] = 999   # исходный arr не изменится</code></pre>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«Обычный срез NumPy является представлением исходного массива, поэтому изменение среза может изменить исходные данные. Метод <code>.copy()</code> создаёт независимую копию».</p>
+  </div>
+</section>
+
+<section id="boolean">
+  <h2>3. Булевы маски и булева индексация</h2>
+
+  <h3>Булев массив</h3>
+  <p>Условие создаёт массив из <code>True</code> и <code>False</code>:</p>
+
+  <pre><code>arr = np.array([1, 5, 8])
+mask = arr > 4
+
+print(mask)
+# [False  True  True]</code></pre>
+
+  <h3>Булева индексация</h3>
+  <p>Маска применяется к массиву через квадратные скобки:</p>
+
+  <pre><code>arr[mask]
+# [5 8]</code></pre>
+
+  <p>В результат попадают только элементы на позициях <code>True</code>.</p>
+
+  <div class="box say">
+    <strong>Разница:</strong>
+    <p><strong>Булев массив</strong> — это сама маска. <strong>Булева индексация</strong> — действие по выбору элементов с помощью этой маски.</p>
+  </div>
+
+  <h3><code>any</code> и <code>all</code></h3>
+  <ul>
+    <li><code>.any()</code> — есть ли хотя бы один <code>True</code>;</li>
+    <li><code>.all()</code> — все ли значения равны <code>True</code>.</li>
+  </ul>
+
+  <pre><code>(matrix > 7).any(axis=1)</code></pre>
+
+  <p><code>axis=1</code> проверяет каждую строку по всем её столбцам.</p>
+
+  <h3>Составные условия</h3>
+  <p>В NumPy вместо <code>and</code>, <code>or</code>, <code>not</code> используются:</p>
+
+  <ul>
+    <li><code>&</code> — логическое И;</li>
+    <li><code>|</code> — логическое ИЛИ;</li>
+    <li><code>~</code> — логическое НЕ.</li>
+  </ul>
+
+  <pre><code>mask = (data[:, 1].astype(int) > 20) & (data[:, 2] == 'F') & (data[:, 3].astype(int) == 3)</code></pre>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«Обычный <code>and</code> не работает с булевыми массивами, потому что пытается оценить весь массив как одно логическое значение. Оператор <code>&</code> объединяет условия поэлементно: результат равен <code>True</code> только там, где оба условия истинны».</p>
+  </div>
+
+  <h3>Булева индексация создаёт копию</h3>
+  <p>Обычный срез является представлением, а выбор через булеву маску всегда создаёт новую копию выбранных данных.</p>
+
+  <h3>Почему смешанный массив стал строковым</h3>
+  <p>Если в массиве одновременно строки и числа, NumPy приводит всё к одному типу — строкам:</p>
+
+  <pre><code>data = np.array([
+    ['Анна', 19, 'F', 1, 4.5],
+    ['Борис', 21, 'M', 2, 3.7]
+])
+
+# Внутри массива числа становятся строками:
+# '19', '1', '4.5'</code></pre>
+
+  <p>Поэтому перед числовым сравнением столбцы преобразуют через <code>.astype()</code>:</p>
+
+  <pre><code>data[:, 1].astype(int) > 20</code></pre>
+</section>
+
+<section id="where">
+  <h2>4. <code>np.where</code> и <code>np.copysign</code></h2>
+
+  <h3><code>np.where(condition, x, y)</code></h3>
+  <p>Выполняет поэлементный выбор:</p>
+
+  <ul>
+    <li>если условие <code>True</code> — берёт значение из <code>x</code>;</li>
+    <li>если условие <code>False</code> — берёт значение из <code>y</code>.</li>
+  </ul>
+
+  <pre><code>arr1 = np.array([1, -2, 3, -4, 5])
+arr2 = np.array([10, 20, 30, 40, 50])
+
+result = np.where(arr1 > 0, arr1, arr2)
+# [ 1 20  3 40  5]</code></pre>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«<code>np.where(condition, x, y)</code> выполняет поэлементный выбор: если условие истинно, берётся элемент из <code>x</code>, иначе — из <code>y</code>. В отличие от булевой индексации, элементы не удаляются, а заменяются одним из двух вариантов».</p>
+  </div>
+
+  <h3><code>np.where</code> со строками</h3>
+  <pre><code>arr = np.array([1, -2, 0, 3, -4])
+
+result = np.where(arr > 0, 'positive', 'non-positive')
+# ['positive' 'non-positive' 'non-positive' 'positive' 'non-positive']</code></pre>
+
+  <p>Ноль попадает в <code>'non-positive'</code>, потому что условие строгое: <code>0 > 0</code> даёт <code>False</code>.</p>
+
+  <h3><code>np.where(mask)</code> с одним аргументом</h3>
+  <p>Если передать только условие, <code>np.where</code> возвращает индексы позиций <code>True</code>.</p>
+
+  <pre><code>mask = np.array([False, True, False, True])
+
+np.where(mask)
+# (array([1, 3]),)
+
+np.where(mask)[0]
+# [1 3]</code></pre>
+
+  <p>Для одномерного массива <code>[0]</code> достаёт сам массив индексов из кортежа.</p>
+
+  <h3><code>np.copysign</code></h3>
+  <pre><code>array1 = np.array([10, -15, 8, -20])
+array2 = np.array([-3, 4, -2, 7])
+
+result = np.copysign(array1, array2)
+# [-10.  15.  -8.  20.]</code></pre>
+
+  <p>Функция берёт абсолютные значения из первого массива и знаки из второго. Результат имеет тип <code>float</code>.</p>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«<code>np.copysign(x, y)</code> поэлементно возвращает абсолютные значения элементов <code>x</code> со знаками соответствующих элементов <code>y</code>».</p>
+  </div>
+</section>
+
+<section id="stats">
+  <h2>5. Системы уравнений, NaN и статистика</h2>
+
+  <h3>Решение системы уравнений</h3>
+  <p>Система записывается как матричное уравнение <code>Ax = b</code>:</p>
+
+  <pre><code>A = np.array([[3, 2, -1],
+              [1, -1, 2],
+              [2, 3, 1]])
+
+b = np.array([10, 5, 8])
+
+solution = np.linalg.solve(A, b)</code></pre>
+
+  <ul>
+    <li><code>A</code> — матрица коэффициентов при неизвестных;</li>
+    <li><code>b</code> — вектор правых частей;</li>
+    <li><code>solution</code> — вектор найденных значений <code>[x, y, z]</code>.</li>
+  </ul>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«<code>np.linalg.solve(A, b)</code> решает матричное уравнение <code>Ax = b</code>. Она предпочтительнее явного вычисления обратной матрицы, потому что является специализированным и более численно устойчивым методом».</p>
+  </div>
+
+  <h3>NaN</h3>
+  <p><code>NaN</code> — Not a Number, пропущенное числовое значение. Это не ноль.</p>
+
+  <pre><code>np.isnan(sales)
+# маска: True там, где стоит NaN</code></pre>
+
+  <h3>Медиана без пропусков</h3>
+  <pre><code>median_sales = np.median(sales[~np.isnan(sales)])</code></pre>
+
+  <ul>
+    <li><code>np.isnan(sales)</code> — маска пропусков;</li>
+    <li><code>~</code> — инвертирует маску и выбирает обычные значения;</li>
+    <li><code>np.median(...)</code> — считает медиану только по известным значениям.</li>
+  </ul>
+
+  <h3>Заполнение пропусков</h3>
+  <pre><code>sales_filled = sales.copy()
+sales_filled[np.isnan(sales_filled)] = median_sales</code></pre>
+
+  <p><code>.copy()</code> нужен, чтобы не изменять исходный массив.</p>
+
+  <h3>Среднее и маска выше среднего</h3>
+  <pre><code>mean_sales = sales_filled.mean()
+above_average = sales_filled > mean_sales
+indices = np.where(above_average)[0]</code></pre>
+
+  <h3>Кумулятивная сумма</h3>
+  <pre><code>np.cumsum(sales_filled)</code></pre>
+
+  <p>Каждый элемент результата равен сумме всех предыдущих элементов включая текущий.</p>
+</section>
+
+<section id="scaling">
+  <h2>6. Нормализация и стандартизация</h2>
+
+  <h3>Зачем масштабировать признаки</h3>
+  <p>Если один признак измеряется десятками, а другой сотнями, признак с большими числами может доминировать. Поэтому признаки приводят к сопоставимому масштабу отдельно по каждому столбцу.</p>
+
+  <h3>Min-Max нормализация</h3>
+  <pre><code>normalized = (features - features.min(axis=0)) / (features.max(axis=0) - features.min(axis=0))</code></pre>
+
+  <ul>
+    <li>минимум столбца становится <code>0</code>;</li>
+    <li>максимум столбца становится <code>1</code>;</li>
+    <li>остальные значения располагаются между ними.</li>
+  </ul>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«Min-Max нормализация вычисляется как <code>(x - min) / (max - min)</code> и приводит данные каждого столбца к диапазону от 0 до 1».</p>
+  </div>
+
+  <h3>Z-score стандартизация</h3>
+  <pre><code>z_score = (features - features.mean(axis=0)) / features.std(axis=0)</code></pre>
+
+  <ul>
+    <li>среднее столбца становится около <code>0</code>;</li>
+    <li>стандартное отклонение становится около <code>1</code>;</li>
+    <li>значение показывает, на сколько стандартных отклонений элемент отличается от среднего.</li>
+  </ul>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«Z-score вычисляется как <code>(x - mean) / std</code>. Отрицательное значение означает ниже среднего, положительное — выше среднего, ноль — равенство среднему».</p>
+  </div>
+
+  <h3>Broadcasting</h3>
+  <p><code>features.mean(axis=0)</code> возвращает три средних — по одному для каждого столбца. NumPy применяет этот массив к каждой строке матрицы: первое среднее вычитается из первого столбца, второе — из второго, третье — из третьего.</p>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«Broadcasting позволяет применить массив со статистиками трёх столбцов к каждой строке матрицы без цикла».</p>
+  </div>
+</section>
+
+<section id="iqr">
+  <h2>7. Поиск выбросов методом IQR</h2>
+
+  <p><strong>Выброс</strong> — значение, которое сильно отличается от основной массы данных.</p>
+
+  <h3>Квартили</h3>
+  <ul>
+    <li><code>Q1</code> — 25-й процентиль;</li>
+    <li><code>Q2</code> — 50-й процентиль, медиана;</li>
+    <li><code>Q3</code> — 75-й процентиль.</li>
+  </ul>
+
+  <h3>IQR</h3>
+  <pre><code>IQR = Q3 - Q1</code></pre>
+
+  <p>IQR — ширина центральной половины данных.</p>
+
+  <h3>Границы выбросов</h3>
+  <pre><code>lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR</code></pre>
+
+  <p>Выбросы:</p>
+
+  <pre><code>outliers_mask = (data < lower) | (data > upper)
+outliers = data[outliers_mask]
+clean_data = data[~outliers_mask]</code></pre>
+
+  <p>Используется <code>|</code>, потому что выброс — это значение либо меньше нижней границы, либо больше верхней. Одно число не может выполнить оба условия одновременно.</p>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«Метод IQR вычисляет первый и третий квартили, затем межквартильный размах <code>Q3 - Q1</code>. Границы выбросов равны <code>Q1 - 1.5·IQR</code> и <code>Q3 + 1.5·IQR</code>. Всё за этими границами считается выбросом».</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>8. Все задачи практики</h2>
+
+  <div class="task">
+    <p><strong>1. Поэлементное умножение</strong></p>
+    <pre><code>matrix_b = np.array([[10, 10, 10],
+                     [20, 20, 20],
+                     [30, 30, 30]])
+result = matrix_a * matrix_b</code></pre>
+    <p>Каждое значение <code>matrix_b</code> найдено делением требуемого результата на соответствующий элемент <code>matrix_a</code>.</p>
+  </div>
+
+  <div class="task">
+    <p><strong>2. Индексация и срезы</strong></p>
+    <pre><code>a = arr[1]        # вторая строка
+b = arr[:, 2]     # третий столбец
+c = arr[:, 1::2]  # чётные столбцы по человеческому счёту
+e = arr[::2, :]   # нечётные строки по человеческому счёту
+d = arr[2:, :2]   # две последние строки и два первых столбца</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>3. Подматрицы 2×2 из каждой матрицы тензора</strong></p>
+    <pre><code>result = tensor[:, :2, :2]</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>4. Строки, где есть число больше 7</strong></p>
+    <pre><code>row_mask = (matrix > 7).any(axis=1)
+result = matrix[row_mask]</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>5. Оценки выше 50 увеличить на 10%</strong></p>
+    <pre><code>grades_float = grades.astype(float)
+grades_float[grades_float > 50] = grades_float[grades_float > 50] * 1.1</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>6. Анализ продаж</strong></p>
+    <pre><code>def analyze_sales_data(sales_data):
+    has_zero_sales = (sales_data[:, 1] == 0).any()
+    all_positive_revenue = (sales_data[:, 2] > 0).all()
+    return has_zero_sales, all_positive_revenue</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>7. Студенты по трём условиям</strong></p>
+    <pre><code>age_mask = data[:, 1].astype(int) > 20
+gender_mask = data[:, 2] == 'F'
+course_mask = data[:, 3].astype(int) == 3
+
+mask = age_mask & gender_mask & course_mask
+result = data[mask]</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>8. Копирование знаков</strong></p>
+    <pre><code>result = np.copysign(array1, array2)</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>9. Где первый массив меньше второго</strong></p>
+    <pre><code>result = a < b</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>10. Выбор из arr1 или arr2</strong></p>
+    <pre><code>result = np.where(arr1 > 0, arr1, arr2)</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>11. positive / non-positive</strong></p>
+    <pre><code>result = np.where(arr > 0, 'positive', 'non-positive')</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>12. Система уравнений</strong></p>
+    <pre><code>solution = np.linalg.solve(A, b)</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>13. Пропуски, среднее, cumsum</strong></p>
+    <pre><code>median_sales = np.median(sales[~np.isnan(sales)])
+sales_filled = sales.copy()
+sales_filled[np.isnan(sales_filled)] = median_sales
+above_average = sales_filled > sales_filled.mean()
+indices = np.where(above_average)[0]
+cumulative = np.cumsum(sales_filled)</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>14. Нормализация и стандартизация</strong></p>
+    <pre><code>normalized = (features - features.min(axis=0)) / (features.max(axis=0) - features.min(axis=0))
+z_score = (features - features.mean(axis=0)) / features.std(axis=0)</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>15. IQR</strong></p>
+    <pre><code>Q1 = np.percentile(data, 25)
+Q3 = np.percentile(data, 75)
+IQR = Q3 - Q1
+lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR
+mask = (data < lower) | (data > upper)
+outliers = data[mask]
+clean_data = data[~mask]</code></pre>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>9. Где я ошибался и что запомнить</h2>
+
+  <div class="mistake box">
+    <strong>1. Перепутал порядок чётных столбцов</strong>
+    <p>Чётные столбцы по человеческому счёту — 2-й и 4-й, то есть индексы Python 1 и 3: <code>arr[:, 1::2]</code>.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>2. Неправильно объяснил <code>arr[2:, :2]</code></strong>
+    <p>Это не «первые две строки». <code>2:</code> — строки с индекса 2 до конца, а <code>:2</code> — первые два столбца.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>3. Думал, что срез не влияет на исходный массив</strong>
+    <p>Обычный срез — представление. Его изменение может изменить исходный массив. Для независимой копии нужен <code>.copy()</code>.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>4. Забыл, что смешанный массив становится строковым</strong>
+    <p>Если в <code>np.array</code> есть строки и числа, NumPy приводит всё к строковому типу. Числовые столбцы перед сравнением нужно преобразовывать через <code>.astype(int)</code> или <code>.astype(float)</code>.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>5. Использовал локальные переменные функции снаружи</strong>
+    <p>Переменные <code>a</code> и <code>b</code> внутри функции локальны. Их нужно вернуть через <code>return</code> и принять снаружи: <code>a, b = analyze_sales_data(...)</code>.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>6. Вызвал функцию до создания массива</strong>
+    <p>Python выполняет код сверху вниз. Сначала создаётся <code>sales_data_array</code>, потом вызывается функция.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>7. Путался в <code>np.where(mask)[0]</code></strong>
+    <p><code>np.where(mask)</code> возвращает кортеж с индексами <code>True</code>. Для одномерного массива <code>[0]</code> достаёт сам массив индексов.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>8. Забыл присвоить результат <code>astype()</code></strong>
+    <p><code>astype()</code> создаёт новый массив. Нужно писать <code>grades_float = grades.astype(float)</code> или <code>grades = grades.astype(float)</code>.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>9. Неполно объяснил broadcasting</strong>
+    <p>Массив статистик из трёх значений применяется к каждой строке матрицы, причём каждое значение соответствует своему столбцу.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>10. В IQR забыл инвертировать маску</strong>
+    <p>Выбросы — <code>data[mask]</code>, а данные без выбросов — <code>data[~mask]</code>.</p>
+  </div>
+</section>
+
+<section id="defense">
+  <h2>10. Быстрые вопросы и ответы</h2>
+
+  <div class="question">
+    <p><strong>Что такое NumPy?</strong></p>
+    <p>Библиотека для численных вычислений и быстрой работы с массивами.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что такое <code>ndarray</code>?</strong></p>
+    <p>Однородный многомерный массив NumPy.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что показывают <code>ndim</code>, <code>shape</code>, <code>dtype</code>?</strong></p>
+    <p>Количество измерений, размер каждого измерения и тип элементов.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что такое векторизация?</strong></p>
+    <p>Применение операции сразу ко всему массиву без явного цикла <code>for</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Почему <code>*</code> — поэлементное умножение?</strong></p>
+    <p>Потому что для массивов одинаковой формы NumPy умножает элементы с одинаковыми индексами. Матричное умножение выполняется через <code>@</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что означает <code>arr[:, 2]</code>?</strong></p>
+    <p>Взять все строки и только столбец с индексом 2.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что означает <code>1::2</code>?</strong></p>
+    <p>Начать с индекса 1, идти до конца и брать каждый второй элемент.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Чем срез отличается от булевой индексации?</strong></p>
+    <p>Срез обычно является представлением исходного массива, а булева индексация создаёт копию выбранных данных.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Чем <code>any</code> отличается от <code>all</code>?</strong></p>
+    <p><code>any</code> требует хотя бы один <code>True</code>, а <code>all</code> — чтобы все значения были <code>True</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Почему нельзя использовать <code>and</code> с массивами?</strong></p>
+    <p><code>and</code> пытается оценить весь массив как одно логическое значение. Для поэлементного объединения используется <code>&</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что делает <code>np.where(condition, x, y)</code>?</strong></p>
+    <p>Для каждой позиции выбирает <code>x</code>, если условие <code>True</code>, и <code>y</code>, если <code>False</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что делает <code>np.copysign(x, y)</code>?</strong></p>
+    <p>Берёт абсолютные значения из <code>x</code> и знаки из <code>y</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что делает <code>np.linalg.solve(A, b)</code>?</strong></p>
+    <p>Решает систему <code>Ax = b</code> и возвращает вектор неизвестных.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что такое <code>NaN</code>?</strong></p>
+    <p>Пропущенное числовое значение, Not a Number. Это не ноль.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Как найти медиану без <code>NaN</code>?</strong></p>
+    <p><code>np.median(sales[~np.isnan(sales)])</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что делает <code>np.cumsum()</code>?</strong></p>
+    <p>Каждый элемент результата равен сумме всех предыдущих элементов включая текущий.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Чем Min-Max отличается от Z-score?</strong></p>
+    <p>Min-Max использует минимум и максимум и приводит данные к диапазону [0, 1]. Z-score использует среднее и стандартное отклонение и центрирует данные около нуля.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что такое IQR?</strong></p>
+    <p>Межквартильный размах <code>Q3 - Q1</code>, показывающий ширину центральной половины данных.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Как находятся границы выбросов?</strong></p>
+    <p><code>Q1 - 1.5 * IQR</code> и <code>Q3 + 1.5 * IQR</code>. Всё за этими границами считается выбросом.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

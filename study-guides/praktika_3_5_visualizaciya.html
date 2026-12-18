@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Практика 3.5 — визуализация в pandas и Matplotlib</title>
+<style>
+:root{--bg:#f5f7fb;--paper:#fff;--ink:#17202f;--muted:#526174;--accent:#4f46e5;--soft:#ecebff;--line:#dce2eb;--code:#142033;--good:#e7f7ed;--warn:#fff3dc}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{background:linear-gradient(135deg,#312e81,#6366f1);color:white;padding:28px 17px}header>div,main,.navinner{max-width:980px;margin:auto}h1{font-size:clamp(1.7rem,6vw,2.7rem);line-height:1.15;margin:0 0 8px}header p{margin:0;opacity:.94}.nav{position:sticky;top:0;z-index:5;overflow-x:auto;background:#ffffffef;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}.navinner{display:flex;gap:7px;white-space:nowrap;padding:9px 13px}.nav a{font-size:.87rem;font-weight:650;text-decoration:none;color:#3730a3;background:var(--soft);border-radius:100px;padding:6px 10px}main{padding:16px 13px 50px}section{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 16px;box-shadow:0 5px 20px #1a25500a;scroll-margin-top:65px}h2{font-size:1.5rem;line-height:1.25;margin:0 0 12px}h3{font-size:1.13rem;margin:22px 0 7px}h4{font-size:1rem;margin:17px 0 5px}p{margin:9px 0}ul,ol{padding-left:23px;margin:8px 0}li{margin:6px 0}code{font:0.91em/1.5 "SFMono-Regular",Consolas,monospace;background:#eff0ff;color:#3730a3;border-radius:4px;padding:1px 4px}pre{background:var(--code);color:#e5edf8;overflow-x:auto;border-radius:11px;padding:14px;font:0.87rem/1.55 "SFMono-Regular",Consolas,monospace;tab-size:4}pre code{font:inherit;background:none;color:inherit;padding:0;white-space:pre}.note,.answer,.warn{border-radius:10px;padding:10px 12px;margin:12px 0}.note{background:var(--soft)}.answer{background:var(--good)}.warn{background:var(--warn)}.muted{color:var(--muted)}.mini{font-size:.92rem}.tag{display:inline-block;background:var(--soft);color:#3730a3;border-radius:6px;padding:2px 8px;font-size:.82rem;font-weight:700;margin-bottom:8px}details{border:1px solid var(--line);border-radius:9px;padding:8px 11px;margin:8px 0}summary{cursor:pointer;font-weight:650}table{border-collapse:collapse;display:block;overflow-x:auto;width:100%;margin:12px 0}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#f0f2f8}@media(max-width:600px){section{padding:16px}pre{margin-left:-4px;margin-right:-4px;font-size:.78rem}h2{font-size:1.34rem}}
+</style>
+</head>
+<body>
+<header><div><h1>Практика 3.5: визуализация</h1><p>Повторение перед защитой. Сначала понятия по блокам, затем все 8 заданий с кодом и разбором. Открывается без интернета.</p></div></header>
+<nav class="nav"><div class="navinner"><a href="#start">Как читать</a><a href="#theory">Теория</a><a href="#one">1</a><a href="#two">2</a><a href="#three">3</a><a href="#four">4</a><a href="#five">5</a><a href="#six">6</a><a href="#seven">7</a><a href="#eight">8</a><a href="#defense">Защита</a></div></nav>
+<main>
+<section id="start"><h2>Как повторять</h2><p>Пройди теорию, затем для каждого задания попробуй сначала сказать своими словами: <strong>что показываем → какие данные нужны → как готовим их → какой график строим → что видим</strong>. Потом открой код и объясни каждую строку.</p><p>В примерах ниже используются имена переменных из нашей работы: <code>df_o</code> — Orders, <code>df_od</code> — Order_details. Импорт и чтение CSV делаются один раз в начале блокнота. В отдельных заданиях они не повторяются.</p><div class="note"><strong>Важно:</strong> здесь разбираются методы именно этой практики. Подробную теорию старых тем, например <code>groupby</code> и <code>merge</code>, сюда не добавляю. Когда они есть в коде, кратко говорю только зачем они нужны в конкретном задании.</div><h3>Первая ячейка блокнота</h3><pre><code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+df_o= pd.read_csv('/content/drive/MyDrive/Orders.csv', sep=';')
+df_od= pd.read_csv('/content/drive/MyDrive/Order_details.csv', sep=';')</code></pre><p class="mini">Если работаешь в Google Colab и CSV лежат на Google Диске, перед чтением файлов подключи Диск: <code>from google.colab import drive</code>, затем <code>drive.mount('/content/drive')</code>. Путь в <code>read_csv</code> должен совпадать с реальной папкой. Преобразование даты делается позже в задании 2, когда она впервые нужна.</p></section>
+
+<section id="theory"><span class="tag">Сначала новые понятия</span><h2>Теория по блокам</h2>
+<h3>1. Что такое рисунок, график и оси</h3><p><strong>Figure</strong> (<code>fig</code>) — вся картинка целиком. <strong>Axes</strong> (<code>ax</code>, <code>ax1</code> и так далее) — одна область с осями, где рисуется конкретный график. На одной Figure могут быть несколько Axes. <code>plt</code> — короткое имя модуля <code>matplotlib.pyplot</code>, через который удобно строить простые графики.</p><p>Жизненный пример: Figure — лист бумаги, Axes — отдельные рамки на листе. В каждой рамке свой график. Ось X обычно идёт горизонтально, ось Y — вертикально. На трёхмерном графике добавляется ось Z — высота.</p><p><code>plt.title('...')</code> задаёт заголовок текущего графика, <code>plt.xlabel('...')</code> и <code>plt.ylabel('...')</code> подписывают оси, <code>plt.show()</code> показывает рисунок. Для отдельной области используются <code>ax.set_title()</code>, <code>ax.set_xlabel()</code>, <code>ax.set_ylabel()</code>. <code>fig.suptitle()</code> — заголовок всей картинки с несколькими графиками.</p>
+<h3>2. Виды графиков именно в этой практике</h3><table><tr><th>Команда</th><th>Что показывает</th><th>Наш пример</th></tr><tr><td><code>.hist(bins=9)</code></td><td>Гистограмма считает, сколько значений попало в каждый интервал. <code>bins</code> — число интервалов.</td><td>Распределение записей Orders по EmployeeID.</td></tr><tr><td><code>.plot(kind='bar', x='week')</code></td><td>Столбчатая диаграмма сравнивает готовые числовые показатели по категориям.</td><td>Выручка за недели в 1997 и 1998 годах.</td></tr><tr><td><code>.plot(kind='scatter', x='Revenue', y='Discount_fact')</code></td><td>Каждая точка — одна строка подготовленной таблицы, по двум числовым координатам.</td><td>Один заказ: выручка по X, сумма скидки по Y.</td></tr><tr><td><code>.plot(kind='box')</code></td><td>«Ящик с усами»: медиана, квартили, усы и отдельные точки за усами.</td><td>Распределение Freight.</td></tr><tr><td><code>plt.plot(x, y)</code></td><td>Линия показывает изменение величины с X.</td><td>Температура во времени, тригонометрия.</td></tr><tr><td><code>plt.scatter(x, y)</code></td><td>Точки на плоскости; можно задавать цвет, размер и подпись групп.</td><td>100 случайных пар X и Y.</td></tr><tr><td><code>ax.plot_surface(X, Y, Z)</code></td><td>Трёхмерная поверхность по сеткам X, Y, Z.</td><td>Седло и части сферы.</td></tr></table><div class="warn"><strong>Частая ловушка:</strong> гистограмма <code>EmployeeID</code> делит числовой диапазон на 9 интервалов, поэтому здесь по целочисленным ID от 1 до 9 она визуально похожа на «по одному столбику на сотрудника». Для точного ответа, у кого больше заказов, в задании отдельно считаем заказы по каждому ID. <code>bins=9</code> не означает «выбрать девять сотрудников».</div>
+<h3>3. Бины, столбцы, точки</h3><p><strong>Бин</strong> — интервал чисел, например от 10 до 20. Гистограмма считает, сколько значений оказалось внутри. <strong>Категория</strong> на столбчатой диаграмме — готовая группа, например неделя 1. <strong>Точка</strong> на scatter plot — одна пара чисел <code>(x, y)</code>. Если до построения сделали одну строку на заказ, точка означает один заказ.</p><p><code>plt.legend()</code> показывает легенду, то есть пояснение цветов и маркеров. Подпись сначала задают через <code>label='...'</code> в команде построения. <code>c='red'</code> — цвет, <code>s=80</code> — площадь маркера в условных графических единицах; большее число даёт более крупную точку.</p>
+<h3>4. Квартили, IQR и выбросы</h3><p><code>quantile(0.25)</code> даёт <strong>Q1</strong>: примерно 25% значений не больше него. <code>quantile(0.75)</code> даёт <strong>Q3</strong>: примерно 75% значений не больше него. <strong>IQR = Q3 − Q1</strong> — ширина середины распределения, где лежат центральные 50% наблюдений.</p><pre><code>lower= q1 - 1.5 * iqr
+upper= q3 + 1.5 * iqr</code></pre><p>Значения ниже <code>lower</code> или выше <code>upper</code> считаем выбросами по правилу IQR. В нашей работе мы <strong>отфильтровываем строки</strong> за границами, а не заменяем числа значением границы. <code>plt.axvline(...)</code> рисует вертикальную линию на гистограмме в нужной координате X.</p><p>В boxplot коробка идёт от Q1 до Q3, линия внутри — медиана. Усы показывают диапазон обычных значений по правилу построения boxplot; отдельные кружки — значения за усами. После фильтрации второй boxplot <strong>заново</strong> рассчитывает свои квартили и усы. Поэтому на втором графике отдельные кружки всё ещё могут быть. Это не ошибка.</p>
+<h3>5. NumPy: массивы для графиков</h3><p><code>np.linspace(0, 10, 21)</code> создаёт <strong>21 равномерно расположенное число</strong> от 0 до 10, включая границы. Промежутков между 21 точкой — 20, поэтому шаг <code>(10 − 0) / 20 = 0.5</code>. Для <code>np.linspace(-2, 2, 9)</code> шаг тоже 0.5, потому что между 9 точками 8 промежутков.</p><p><code>np.sin(x)</code>, <code>np.cos(x)</code> и <code>np.tan(x)</code> считают функции для <strong>каждого элемента массива</strong>. Угол задаётся в радианах. Отдельной функции котангенса в этом коде нет, поэтому <code>cot(x) = cos(x) / sin(x)</code>. Нельзя брать <code>x=0</code> для котангенса: там <code>sin(0)=0</code>. Тангенс не определён при <code>π/2</code>. Поэтому в нашем графике выбран безопасный промежуток 0.1–1.4.</p><p><code>np.random.rand(100)</code> генерирует 100 случайных дробных чисел от 0 включительно до 1 не включительно. Умножение на 100 переносит диапазон в <code>[0, 100)</code>. При каждом новом запуске рисунок может измениться.</p><p><code>np.meshgrid(x, y)</code> из двух одномерных массивов делает две двумерные сетки координат. Если в каждом массиве 9 чисел, возможных пар <code>(x, y)</code> будет 9 × 9 = 81. Для каждой пары затем вычисляем Z. Пример: если X = [1, 2], Y = [10, 20], то пары будут (1,10), (2,10), (1,20), (2,20).</p>
+<h3>6. Формат линий, сохранение, области</h3><p>В <code>plt.plot(x, y, 'r-')</code> буква <code>r</code> означает red, красный цвет, знак <code>-</code> — сплошную линию. <code>'bo'</code> означает blue, синие кружки. <code>plt.savefig('имя.png')</code> сохраняет рисунок в PNG. Вызывай его до <code>plt.show()</code>, чтобы сохранить уже собранный график.</p><p><code>fig.add_subplot(2, 2, 3)</code> делает сетку из 2 рядов и 2 столбцов и берёт место № 3: нижнее левое. Нумерация мест начинается с 1 и идёт по строкам слева направо. <code>fig.add_subplot(1, 2, 2, projection='3d')</code> берёт второе место в ряду из двух областей и включает трёхмерные оси.</p></section>
+
+<section id="one"><span class="tag">Данные Orders · Задание 1</span><h2>Гистограмма EmployeeID</h2><p><strong>Нужно:</strong> показать распределение EmployeeID и найти сотрудника с наибольшим числом заказов за всё время.</p><pre><code>df_o['EmployeeID'].hist(bins=9)
+plt.title('Количество заказов по сотрудникам')
+plt.xlabel('ID сотрудника')
+plt.ylabel('Количество заказов')
+plt.show()
+
+df_count= df_o.groupby('EmployeeID')['OrderID'].count()
+employee_id= df_count.idxmax()
+print(employee_id)
+print(df_count.max())</code></pre><ol><li><code>df_o['EmployeeID']</code> берёт столбец с ID сотрудника у каждого заказа. <code>.hist(bins=9)</code> рисует 9 интервалов для ID 1–9. Высота столбца — число записей в интервале.</li><li><code>title</code>, <code>xlabel</code>, <code>ylabel</code> подписывают график. <code>show()</code> выводит его.</li><li><code>df_count</code> хранит точное число непустых OrderID по каждому EmployeeID. Это и есть число заказов сотрудника.</li><li><code>idxmax()</code> возвращает <strong>метку</strong> с максимальным значением, то есть ID сотрудника. <code>max()</code> возвращает само наибольшее число заказов.</li></ol><div class="answer"><strong>Ответ по нашим данным:</strong> сотрудник 4, 156 заказов. Для защиты: «Гистограмма даёт картину распределения, а точный максимум я нахожу по подсчёту заказов для каждого ID».</div></section>
+
+<section id="two"><span class="tag">Orders + Order_details · Задание 2</span><h2>Недельная выручка: 1997 и 1998</h2><p><strong>Нужно:</strong> сравнить чистую выручку по неделям двух лет и найти недели, где 1997 год выше. Основа кода следует примеру сравнения периодов из лекции по визуализации pandas.</p><pre><code>df_o['OrderDate']= pd.to_datetime(df_o['OrderDate'])
+df_o['year']= df_o['OrderDate'].dt.year
+df_o['week']= df_o['OrderDate'].dt.isocalendar().week
+
+df_od['revenue']= df_od['UnitPrice'] * df_od['Quantity'] * (1 - df_od['Discount'])
+df_od_final= df_od.groupby('OrderID')['revenue'].sum().reset_index()
+df_o_final= df_o.merge(df_od_final, on='OrderID')
+
+df_1997= df_o_final[df_o_final['year'] == 1997]
+df_1998= df_o_final[df_o_final['year'] == 1998]
+
+df_1997= df_1997.groupby('week')['revenue'].sum().reset_index()
+df_1998= df_1998.groupby('week')['revenue'].sum().reset_index()
+
+df_1997= df_1997.rename(columns={'revenue': '1997'})
+df_1998= df_1998.rename(columns={'revenue': '1998'})
+df_f= df_1997.merge(df_1998, how='inner', on='week')
+
+df_f.plot(kind='bar', x='week')
+plt.title('Чистая выручка по неделям')
+plt.xlabel('Номер недели')
+plt.ylabel('Чистая выручка')
+plt.show()
+
+df_weeks= df_f[df_f['1997'] &gt; df_f['1998']]
+print(df_weeks)</code></pre><ol><li><code>pd.to_datetime</code> превращает значения OrderDate в даты. Только после этого <code>.dt.year</code> достаёт год, а <code>.dt.isocalendar().week</code> — номер недели.</li><li><code>revenue</code> — цена × количество × (1 − доля скидки). Скидка хранится как доля, например 0.1 означает 10%.</li><li>Сначала сумма по OrderID: в Order_details может быть несколько товарных строк одного заказа. Затем по OrderID добавляем сумму в Orders, где есть дата заказа.</li><li>Сначала отбираем нужный год, затем считаем выручку по неделям <strong>внутри этого года</strong>. Так одинаковые номера недель разных лет не смешаются.</li><li>Переименовываем два одинаковых столбца <code>revenue</code> в <code>1997</code> и <code>1998</code>. <code>how='inner'</code> сохраняет только недели, встречающиеся в обоих наборах.</li><li><code>kind='bar'</code> строит столбцы. <code>x='week'</code> ставит на горизонтальную ось настоящие номера недель, а не индексы строк.</li><li>Последний фильтр оставляет недели, где значение 1997 строго больше значения 1998.</li></ol><div class="answer"><strong>Ответ по нашим данным:</strong> недели 1 и 17. На защите удобно проговорить порядок: «Дата → выручка по строкам → сумма заказа → дата заказа → год → недели → сравнение на диаграмме».</div></section>
+
+<section id="three"><span class="tag">Order_details · Задание 3</span><h2>Точечный график выручки и скидки</h2><p><strong>Нужно:</strong> для каждого заказа сопоставить чистую выручку с фактической суммой скидки.</p><pre><code>df_od['Discount_fact']= df_od['UnitPrice'] * df_od['Quantity'] * df_od['Discount']
+df_od['Revenue']= df_od['UnitPrice'] * df_od['Quantity'] - df_od['Discount_fact']
+
+df_order= df_od.groupby('OrderID').agg({'Discount_fact': 'sum', 'Revenue': 'sum'}).reset_index()
+
+df_order.plot(kind='scatter', x='Revenue', y='Discount_fact')
+plt.title('Выручка и скидка по заказам')
+plt.xlabel('Чистая выручка')
+plt.ylabel('Фактическая скидка')
+plt.show()</code></pre><ol><li><code>Discount_fact</code> — сумма скидки в деньгах для одной товарной строки: цена × количество × доля скидки.</li><li><code>Revenue</code> — сумма после скидки для этой строки. Например, цена 10, количество 2, скидка 0.1: скидка 2, выручка 18.</li><li><code>agg({'Discount_fact': 'sum', 'Revenue': 'sum'})</code> суммирует <strong>оба названных столбца</strong> внутри каждого OrderID. Получается одна строка на заказ.</li><li><code>kind='scatter'</code> рисует одну точку на заказ. По X — чистая выручка, по Y — фактическая сумма скидки. Точка высоко — скидка большая; точка правее — выручка большая.</li></ol><div class="warn">Не говори, что на графике суммируются UnitPrice и Quantity. Их используют для расчёта двух новых столбцов, а в <code>agg</code> суммируют именно <code>Discount_fact</code> и <code>Revenue</code>.</div></section>
+
+<section id="four"><span class="tag">Orders · Задание 4</span><h2>Freight, IQR и два boxplot</h2><p><strong>Нужно:</strong> посмотреть распределение Freight, найти выбросы правилом IQR и сравнить исходный и отфильтрованный набор. В задании Freight называют «весом»; на защите безопасно говорить «значения столбца Freight», поскольку код не задаёт единицы измерения.</p><pre><code>q1= df_o['Freight'].quantile(0.25)
+q3= df_o['Freight'].quantile(0.75)
+iqr= q3 - q1
+lower= q1 - 1.5 * iqr
+upper= q3 + 1.5 * iqr
+
+df_o['Freight'].hist(bins=30)
+plt.axvline(q1, color='green', linestyle='--', label='Q1')
+plt.axvline(q3, color='blue', linestyle='--', label='Q3')
+plt.axvline(lower, color='red', linestyle='--', label='Нижняя граница')
+plt.axvline(upper, color='orange', linestyle='--', label='Верхняя граница')
+plt.title('Распределение Freight')
+plt.xlabel('Freight')
+plt.ylabel('Количество заказов')
+plt.legend()
+plt.show()
+
+df_clean= df_o[(df_o['Freight'] &gt;= lower) &amp; (df_o['Freight'] &lt;= upper)]
+
+df_o[['Freight']].plot(kind='box', title='Все значения Freight')
+plt.show()
+
+df_clean[['Freight']].plot(kind='box', title='Freight без найденных выбросов')
+plt.show()</code></pre><ol><li><code>quantile(0.25)</code> и <code>quantile(0.75)</code> находят Q1 и Q3. <code>iqr</code> показывает расстояние между ними.</li><li><code>lower</code> и <code>upper</code> — пороги по правилу 1.5 × IQR. Здесь нижний порог может быть отрицательным, даже если реальные Freight неотрицательные: это результат формулы, а не отрицательный груз.</li><li><code>hist(bins=30)</code> делит диапазон Freight на 30 интервалов и считает заказы в каждом. <code>axvline</code> проводит четыре вертикальные линии. <code>label</code> задаёт текст для <code>legend()</code>.</li><li><code>df_clean</code> оставляет строки между границами включительно. Знак <code>&amp;</code> значит «и», каждая часть условия берётся в скобки.</li><li>Первый boxplot показывает все значения, второй — отфильтрованные. Кружки на втором допустимы: его усы вычисляются заново по новым данным.</li></ol><div class="answer"><strong>Получилось у нас:</strong> Q1 ≈ 13.38, Q3 ≈ 91.43, IQR ≈ 78.05, нижняя граница ≈ −103.70, верхняя ≈ 208.51. Удалены 67 строк, осталось 763. Это <strong>удаление строк за порогами</strong>, не «приравнивание» значений к границе.</div></section>
+
+<section id="five"><span class="tag">Синтетические данные · Задание 5</span><h2>Температура во времени</h2><p><strong>Нужно:</strong> самостоятельно создать массивы X и Y, красную линию и синие точки, подписать и сохранить график. Эта формула — допустимый пример произвольной зависимости из задания.</p><pre><code>x= np.linspace(0, 10, 21)
+y= 20 + 0.5 * x + 3 * np.sin(x)
+
+plt.plot(x, y, 'r-')
+plt.plot(x, y, 'bo')
+plt.title('Изменение температуры со временем')
+plt.xlabel('Время, часы')
+plt.ylabel('Температура')
+plt.savefig('temperature.png')
+plt.show()</code></pre><ol><li><code>np.linspace(0, 10, 21)</code> делает 21 время от 0 до 10 часов, шаг 0.5 часа.</li><li>Для каждого времени формула вычисляет температуру. <code>20</code> — базовый уровень, <code>0.5*x</code> — постепенный рост, <code>3*np.sin(x)</code> — волна. Синус получает радианы.</li><li>Первый <code>plot</code> соединяет значения красной линией. Второй рисует поверх неё синие кружки в тех же координатах.</li><li><code>savefig</code> создаёт PNG в текущей рабочей папке. <code>show</code> отображает результат на экране.</li></ol><div class="answer">Если спрашивают, почему массивы X и Y одинаковой длины: каждой координате времени нужна своя температура. Здесь по 21 числу в каждом.</div></section>
+
+<section id="six"><span class="tag">Синтетические данные · Задание 6</span><h2>Четыре тригонометрических графика</h2><p><strong>Нужно:</strong> одна общая картинка и четыре отдельные области. Именно здесь важно объяснить <code>fig</code>, <code>ax</code> и три числа в <code>add_subplot</code>.</p><pre><code>x= np.linspace(0.1, 1.4, 100)
+y_sin= np.sin(x)
+y_cos= np.cos(x)
+y_tan= np.tan(x)
+y_cot= np.cos(x) / np.sin(x)
+
+fig= plt.figure(figsize=(12, 9))
+fig.suptitle('Тригонометрические функции')
+
+ax1= fig.add_subplot(2, 2, 1)
+ax1.plot(x, y_sin)
+ax1.set_title('Синус')
+ax1.set_xlabel('x, радианы')
+ax1.set_ylabel('sin(x)')
+
+ax2= fig.add_subplot(2, 2, 2)
+ax2.plot(x, y_cos)
+ax2.set_title('Косинус')
+ax2.set_xlabel('x, радианы')
+ax2.set_ylabel('cos(x)')
+
+ax3= fig.add_subplot(2, 2, 3)
+ax3.plot(x, y_tan)
+ax3.set_title('Тангенс')
+ax3.set_xlabel('x, радианы')
+ax3.set_ylabel('tan(x)')
+
+ax4= fig.add_subplot(2, 2, 4)
+ax4.plot(x, y_cot)
+ax4.set_title('Котангенс')
+ax4.set_xlabel('x, радианы')
+ax4.set_ylabel('cot(x)')
+
+fig.tight_layout()
+plt.savefig('trigonometry.png')
+plt.show()</code></pre><ol><li><code>x</code> содержит 100 значений от 0.1 до 1.4 радиана. В этом промежутке нет нуля и нет <code>π/2</code>, где у наших функций возникло бы деление на ноль.</li><li><code>np.sin</code>, <code>np.cos</code>, <code>np.tan</code> вычисляют массивы значений. <code>y_cot</code> — косинус, делённый на синус для каждой точки.</li><li><code>fig</code> — вся картинка. <code>figsize=(12, 9)</code> задаёт её размер в дюймах, а не количество точек.</li><li><code>add_subplot(2, 2, 3)</code>: 2 ряда, 2 столбца, третье место. Соответственно 1 — сверху слева, 2 — сверху справа, 3 — снизу слева, 4 — снизу справа.</li><li><code>ax3.plot</code> рисует в третьей области. <code>ax3.set_title</code> подписывает только её. <code>fig.suptitle</code> подписывает всю картинку.</li><li><code>tight_layout()</code> помогает раздвинуть области, чтобы подписи меньше перекрывались. Затем сохраняем PNG и показываем рисунок.</li></ol><div class="answer">Скажи на защите: «Сначала делаю общую Figure, затем четыре области Axes. В каждой области строю одну функцию и задаю её подписи».</div></section>
+
+<section id="seven"><span class="tag">Случайные данные · Задание 7</span><h2>100 точек двух цветов и размеров</h2><p><strong>Нужно:</strong> создать 100 случайных пар координат, выделить их по значению Y, подписать легенду и сохранить PNG.</p><pre><code>x= np.random.rand(100) * 100
+y= np.random.rand(100) * 100
+
+small= y &lt; 50
+big= y &gt;= 50
+
+plt.scatter(x[small], y[small], c='blue', s=25, label='Y меньше 50: маленькие синие')
+plt.scatter(x[big], y[big], c='red', s=80, label='Y от 50: большие красные')
+plt.title('Случайные точки')
+plt.xlabel('X')
+plt.ylabel('Y')
+plt.legend()
+plt.savefig('random_points.png')
+plt.show()</code></pre><ol><li>Каждый вызов <code>np.random.rand(100)</code> даёт 100 дробей от 0 до 1. После <code>*100</code> диапазон становится от 0 до 100. Число точек остаётся 100.</li><li><code>small</code> и <code>big</code> — массивы ответов True/False для каждого Y. Это маски. Они не хранят сами координаты.</li><li><code>x[small]</code> и <code>y[small]</code> выбирают <strong>одни и те же позиции</strong> в массивах, чтобы пара X и Y не распалась. Например, если третья Y меньше 50, берутся третья X и третья Y.</li><li>Первый <code>scatter</code> рисует маленькие синие точки, второй — крупные красные. <code>c</code> означает цвет, <code>s</code> — размер, <code>label</code> — текст легенды.</li><li><code>legend()</code> показывает расшифровку групп. При новом запуске случайные точки обычно будут другими.</li></ol><div class="answer">Если спрашивают «почему маска строится по Y, а применяется к X?»: нужно выбрать соответствующие X тех же точек, у которых Y попал в группу.</div></section>
+
+<section id="eight"><span class="tag">Поверхности · Задание 8</span><h2>Седло и две части сферы</h2><p><strong>Нужно:</strong> при X и Y от −2 до 2 с шагом 0.5 построить <code>z=x²−2y²</code> и поверхность <code>x²+y²+z²=16</code>.</p><pre><code>x= np.linspace(-2, 2, 9)
+y= np.linspace(-2, 2, 9)
+X, Y= np.meshgrid(x, y)
+
+Z1= X**2 - 2 * Y**2
+Z_up= np.sqrt(16 - X**2 - Y**2)
+Z_down= -np.sqrt(16 - X**2 - Y**2)
+
+fig= plt.figure(figsize=(14, 6))
+
+ax1= fig.add_subplot(1, 2, 1, projection='3d')
+ax1.plot_surface(X, Y, Z1, cmap='viridis')
+ax1.set_title('z = x² - 2y²')
+ax1.set_xlabel('X')
+ax1.set_ylabel('Y')
+ax1.set_zlabel('Z')
+
+ax2= fig.add_subplot(1, 2, 2, projection='3d')
+ax2.plot_surface(X, Y, Z_up, color='skyblue', alpha=0.8)
+ax2.plot_surface(X, Y, Z_down, color='orange', alpha=0.8)
+ax2.set_title('x² + y² + z² = 16')
+ax2.set_xlabel('X')
+ax2.set_ylabel('Y')
+ax2.set_zlabel('Z')
+
+plt.show()</code></pre><ol><li><code>linspace(-2, 2, 9)</code> даёт 9 точек: −2, −1.5, −1, −0.5, 0, 0.5, 1, 1.5, 2. Между 9 точками 8 промежутков, шаг <code>4/8 = 0.5</code>.</li><li><code>meshgrid</code> создаёт сетки X и Y размером 9 × 9, то есть 81 пару координат. Формулы для Z вычисляются по каждой паре.</li><li><code>**2</code> означает возведение в квадрат. <code>Z1</code> — высота первой поверхности. Она похожа на седло: по направлению X растёт, по направлению Y убывает.</li><li>Из <code>x²+y²+z²=16</code> получаем <code>z=±√(16−x²−y²)</code>. Плюс даёт верхнюю часть, минус — нижнюю. <code>np.sqrt</code> берёт квадратный корень. На нашем квадрате X,Y от −2 до 2 выражение под корнем неотрицательно.</li><li><code>add_subplot(1, 2, 1, projection='3d')</code> — первое место из двух в одном ряду, трёхмерные оси. Аналогично <code>..., 2, ...</code> — второе место.</li><li><code>plot_surface(X, Y, Z)</code> получает три сетки одинакового размера. Для второй формулы вызовов два, потому что у каждой пары X,Y есть два значения Z. <code>cmap</code> задаёт цветовую карту, <code>color</code> — один цвет, <code>alpha=0.8</code> — небольшую прозрачность.</li></ol><div class="warn"><strong>Точный ответ про форму:</strong> справа показаны <strong>две части сферической поверхности над квадратом X,Y от −2 до 2</strong>. Это не полная сфера, потому что мы не брали все возможные X и Y до радиуса 4. Верхняя и нижняя части — не плоскости.</div></section>
+
+<section id="defense"><h2>Что могут спросить на защите</h2><p>Попробуй ответить вслух до раскрытия ответа. Вопросы собраны по новым понятиям этой практики.</p>
+<details><summary>Чем гистограмма отличается от столбчатой диаграммы?</summary><p>Гистограмма делит числовые значения на интервалы и считает попадания. Столбчатая диаграмма показывает уже рассчитанное значение для каждой категории, например выручку за неделю.</p></details>
+<details><summary>Что означает bins=9? Это девять сотрудников?</summary><p>Это 9 интервалов на гистограмме. В нашей задаче ID целые от 1 до 9, поэтому каждый ID примерно попадает в свой интервал, но точное число заказов всё равно надёжнее получить отдельным подсчётом.</p></details>
+<details><summary>Что показывает одна точка в задании 3?</summary><p>Один заказ после подготовки таблицы: X — общая чистая выручка этого заказа, Y — фактическая сумма скидки по его товарным строкам.</p></details>
+<details><summary>Как находят границы выбросов по IQR?</summary><p>Q1 — 25-й процентиль, Q3 — 75-й. IQR=Q3−Q1. Нижняя граница Q1−1.5×IQR, верхняя Q3+1.5×IQR. Сравниваем с ними значения Freight.</p></details>
+<details><summary>Почему на втором boxplot ещё есть кружочки?</summary><p>После удаления выбросов по старым границам boxplot вычисляет свои квартили и усы заново. Некоторые оставшиеся значения могут оказаться за новыми усами.</p></details>
+<details><summary>Что значит np.linspace(-2,2,9)? Какой шаг?</summary><p>9 равномерных точек от −2 до 2 включительно. Между ними 8 промежутков, поэтому шаг (2−(−2))/8=0.5.</p></details>
+<details><summary>Что делают 'r-' и 'bo'?</summary><p><code>r-</code> — красная сплошная линия, <code>bo</code> — синие кружки. Если вызвать оба plot с теми же X и Y, видны линия и точки.</p></details>
+<details><summary>Что значат три числа в add_subplot(2,2,3)?</summary><p>2 ряда, 2 столбца, место 3. Это нижний левый график. <code>fig</code> — вся картинка, <code>ax3</code> — эта отдельная область.</p></details>
+<details><summary>Зачем ограничили X от 0.1 до 1.4 для тригонометрии?</summary><p>Котангенс вычисляется как cos/sin, а sin(0)=0. Тангенс не определён при π/2≈1.57. Выбранный диапазон не включает эти точки.</p></details>
+<details><summary>Что вернёт np.random.rand(100)*100?</summary><p>Массив из 100 случайных дробных чисел в диапазоне от 0 включительно до 100 не включительно. Умножение меняет диапазон, а не количество элементов.</p></details>
+<details><summary>Что хранится в small=y&lt;50?</summary><p>Маска из 100 значений True/False. True показывает позиции точек, у которых Y меньше 50. По той же маске выбираем соответствующие элементы X и Y.</p></details>
+<details><summary>Зачем meshgrid и почему для сферы два Z?</summary><p>meshgrid создаёт все пары X и Y: 9×9=81. Для каждой пары сферическое уравнение даёт два значения Z: положительный и отрицательный корень, то есть верхнюю и нижнюю части.</p></details>
+<h3>Что могут попросить написать</h3><table><tr><th>Устная просьба</th><th>Короткий код</th></tr><tr><td>Создать 9 точек от −2 до 2</td><td><code>x= np.linspace(-2, 2, 9)</code></td></tr><tr><td>Сделать сетку координат</td><td><code>X, Y= np.meshgrid(x, y)</code></td></tr><tr><td>Посчитать котангенс</td><td><code>y_cot= np.cos(x) / np.sin(x)</code></td></tr><tr><td>Найти квартили и IQR</td><td><code>q1= df_o['Freight'].quantile(0.25)</code><br><code>q3= df_o['Freight'].quantile(0.75)</code><br><code>iqr= q3 - q1</code></td></tr><tr><td>Провести линию Q1 на гистограмме</td><td><code>plt.axvline(q1, color='green', linestyle='--')</code></td></tr><tr><td>Нарисовать красную линию и синие точки</td><td><code>plt.plot(x, y, 'r-')</code><br><code>plt.plot(x, y, 'bo')</code></td></tr><tr><td>Создать третий график в сетке 2×2</td><td><code>ax3= fig.add_subplot(2, 2, 3)</code></td></tr><tr><td>Создать вторую 3D-область в ряду из двух</td><td><code>ax2= fig.add_subplot(1, 2, 2, projection='3d')</code></td></tr><tr><td>Сохранить картинку</td><td><code>plt.savefig('graph.png')</code></td></tr></table>
+<p class="muted mini">Составлено по заданиям практики 3.5, лекциям «7 Pandas (Визуализация)» и «8 Matplotlib», а также графикам, которые мы разобрали в этом чате.</p></section>
+</main></body></html>

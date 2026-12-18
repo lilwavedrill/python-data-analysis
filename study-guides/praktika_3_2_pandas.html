@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Практика 3.2 — pandas, часть 1</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #7c3aed;
+      --accent-soft: #ede9fe;
+      --ok: #047857;
+      --ok-soft: #d1fae5;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --bad: #b91c1c;
+      --bad-soft: #fee2e2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, #6d28d9, #a855f7);
+      color: white;
+      padding: 34px 18px 28px;
+    }
+
+    header .wrap, main, nav .wrap {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 6vw, 3rem);
+      line-height: 1.15;
+    }
+
+    header p {
+      margin: 0;
+      max-width: 900px;
+      opacity: 0.95;
+      font-size: 1.05rem;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    nav .wrap {
+      padding: 10px 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    nav a {
+      color: #6d28d9;
+      text-decoration: none;
+      background: var(--accent-soft);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 650;
+    }
+
+    main { padding: 18px 14px 55px; }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin: 0 0 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.5rem;
+      line-height: 1.25;
+      color: #111827;
+    }
+
+    h3 {
+      margin: 24px 0 8px;
+      font-size: 1.14rem;
+      color: #111827;
+    }
+
+    p { margin: 10px 0; }
+    ul, ol { padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    code {
+      background: #f3e8ff;
+      color: #6b21a8;
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-family: "SF Mono", Consolas, monospace;
+      font-size: 0.93em;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 15px;
+      border-radius: 12px;
+      overflow-x: auto;
+      line-height: 1.5;
+      font-size: 0.94rem;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      display: block;
+      overflow-x: auto;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: #f3f4f6; }
+
+    .box {
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      border: 1px solid transparent;
+    }
+
+    .say {
+      background: var(--ok-soft);
+      border-color: #a7f3d0;
+    }
+
+    .say strong { color: var(--ok); }
+
+    .warn {
+      background: var(--warn-soft);
+      border-color: #fde68a;
+    }
+
+    .warn strong { color: var(--warn); }
+
+    .mistake {
+      background: var(--bad-soft);
+      border-color: #fecaca;
+    }
+
+    .mistake strong { color: var(--bad); }
+
+    .note {
+      background: var(--accent-soft);
+      border-color: #ddd6fe;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ede9fe;
+      color: #6d28d9;
+      font-weight: 700;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .task, .question {
+      border-left: 4px solid #a855f7;
+      background: #f8fafc;
+      padding: 12px 14px;
+      margin: 12px 0;
+      border-radius: 0 12px 12px 0;
+    }
+
+    .question p, .task p { margin: 6px 0; }
+    .small { color: var(--muted); font-size: 0.95rem; }
+
+    @media (max-width: 720px) {
+      section { padding: 17px; border-radius: 15px; }
+      pre { font-size: 0.86rem; }
+      th, td { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Практика 3.2 — pandas, часть 1</h1>
+    <p>Теория, практика, ошибки и задания на понимание. Подготовка к защите: чтение файлов, пропуски, дубликаты, типы, строки, IQR и <code>clip()</code>.</p>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#map">Карта</a>
+    <a href="#base">Основа</a>
+    <a href="#inspect">Просмотр</a>
+    <a href="#missing">Пропуски</a>
+    <a href="#duplicates">Дубликаты</a>
+    <a href="#types">Типы</a>
+    <a href="#strings">Строки</a>
+    <a href="#iqr">IQR</a>
+    <a href="#practice">Вся практика</a>
+    <a href="#mistakes">Мои ошибки</a>
+    <a href="#live">На живую</a>
+    <a href="#defense">Вопросы</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="map">
+  <h2>1. Карта подготовки</h2>
+
+  <h3>Что точно было в лекции</h3>
+  <ul>
+    <li><code>import pandas as pd</code>;</li>
+    <li><code>pd.read_csv()</code> и <code>sep=';'</code>;</li>
+    <li><code>pd.read_excel()</code> и <code>sheet_name</code>;</li>
+    <li><code>DataFrame</code> и <code>Series</code>;</li>
+    <li><code>shape</code>, <code>len()</code>, <code>type()</code>;</li>
+    <li><code>dtypes</code>, <code>info()</code>, <code>head()</code>, <code>tail()</code>;</li>
+    <li><code>describe()</code>;</li>
+    <li>выбор столбцов и создание новых столбцов;</li>
+    <li><code>astype()</code> и <code>pd.to_numeric()</code>;</li>
+    <li><code>isna()</code>;</li>
+    <li><code>duplicated()</code> и <code>drop_duplicates()</code>;</li>
+    <li>IQR, <code>quantile()</code>, <code>clip()</code>.</li>
+  </ul>
+
+  <h3>Чего в лекции не было, но нужно для практики</h3>
+  <ul>
+    <li><code>fillna()</code> — заполнение пропусков;</li>
+    <li><code>dropna(subset=...)</code> — удаление строк по ключевым столбцам;</li>
+    <li><code>.str</code> — строковый аксессор;</li>
+    <li><code>str.strip()</code>, <code>str.lower()</code>, <code>str.replace()</code>;</li>
+    <li>регулярное выражение <code>\D</code> для нецифровых символов.</li>
+  </ul>
+
+  <div class="box warn">
+    <strong>Если спросит, откуда строковые методы:</strong>
+    <p>«В лекции они отдельно не разбирались, но в практике требуется стандартизация текстовых полей, поэтому используется строковый аксессор <code>.str</code> и его методы».</p>
+  </div>
+</section>
+
+<section id="base">
+  <h2>2. pandas, DataFrame и Series</h2>
+
+  <p><strong>pandas</strong> — библиотека для работы с табличными данными. Она удобна для файлов CSV и Excel, где есть строки, столбцы, пропуски, типы и текст.</p>
+
+  <pre><code>import pandas as pd</code></pre>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«<code>import pandas as pd</code> импортирует библиотеку pandas под общепринятым псевдонимом <code>pd</code>, через который вызываются её функции».</p>
+  </div>
+
+  <h3>DataFrame</h3>
+  <p><code>DataFrame</code> — двумерная таблица pandas. У неё есть строки, столбцы, индексы строк и названия столбцов.</p>
+
+  <h3>Series</h3>
+  <p><code>Series</code> — один столбец DataFrame. Это одномерный объект pandas.</p>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«<code>DataFrame</code> — двумерная таблица с индексами строк и названиями столбцов. <code>Series</code> — одномерный объект pandas, представляющий один столбец. DataFrame состоит из нескольких Series с общим индексом».</p>
+  </div>
+
+  <h3>Чтение CSV</h3>
+  <pre><code>df_m_o = pd.read_csv('Messy_Orders.csv', sep=';')
+df_m_c = pd.read_csv('Messy_Customers.csv', sep=';')</code></pre>
+
+  <p><code>sep=';'</code> нужен потому, что столбцы в файле разделены точкой с запятой. По умолчанию pandas ждёт запятую.</p>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«<code>pd.read_csv()</code> читает CSV-файл в DataFrame. Параметр <code>sep</code> задаёт разделитель столбцов. В этих файлах разделитель — точка с запятой, поэтому передаётся <code>sep=';'</code>».</p>
+  </div>
+
+  <h3>Чтение Excel</h3>
+  <pre><code>df_e = pd.read_excel('Employees.xlsx')
+df_e2 = pd.read_excel('Employees.xlsx', sheet_name='Лист2')</code></pre>
+
+  <p>По умолчанию читается первый лист. <code>sheet_name</code> выбирает конкретный лист.</p>
+</section>
+
+<section id="inspect">
+  <h2>3. Первичный просмотр таблицы</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Команда</th>
+        <th>Что делает</th>
+        <th>Важно</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>df.shape</code></td>
+        <td>возвращает <code>(строки, столбцы)</code></td>
+        <td>это атрибут, скобки не нужны</td>
+      </tr>
+      <tr>
+        <td><code>len(df)</code></td>
+        <td>возвращает количество строк</td>
+        <td>столбцы не считает</td>
+      </tr>
+      <tr>
+        <td><code>df.dtypes</code></td>
+        <td>тип каждого столбца</td>
+        <td>атрибут, без скобок</td>
+      </tr>
+      <tr>
+        <td><code>df.info()</code></td>
+        <td>типы, непустые значения, память</td>
+        <td>сам выводит текст, возвращает <code>None</code></td>
+      </tr>
+      <tr>
+        <td><code>df.head(10)</code></td>
+        <td>первые 10 строк</td>
+        <td>без числа — первые 5</td>
+      </tr>
+      <tr>
+        <td><code>df.tail(5)</code></td>
+        <td>последние 5 строк</td>
+        <td>без числа — последние 5</td>
+      </tr>
+      <tr>
+        <td><code>df.describe()</code></td>
+        <td>статистика по числовым столбцам</td>
+        <td>count, mean, std, min, квартили, max</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3><code>display()</code>, <code>print()</code> и просто выражение</h3>
+
+  <p><code>display(df.head())</code> красиво выводит DataFrame таблицей в Colab.</p>
+  <p><code>print(df.head())</code> выводит текстовое представление.</p>
+  <p>Если выражение стоит последней строкой ячейки, Colab сам красиво показывает результат.</p>
+
+  <div class="box warn">
+    <strong>Ошибка с <code>info()</code>:</strong>
+    <p>Не нужно писать <code>display(df.info())</code>. Метод <code>info()</code> сам выводит информацию и возвращает <code>None</code>.</p>
+  </div>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«<code>display()</code> используется в Jupyter для красивого вывода объектов. <code>info()</code> не оборачивается в <code>display()</code>, потому что он сам печатает информацию и возвращает <code>None</code>».</p>
+  </div>
+</section>
+
+<section id="missing">
+  <h2>4. Пропуски</h2>
+
+  <p>Пропуск — отсутствие значения, обычно <code>NaN</code>. Это не ноль и не пустая строка.</p>
+
+  <h3>Как посчитать пропуски</h3>
+  <pre><code>df.isna().sum()</code></pre>
+
+  <p><code>isna()</code> для DataFrame возвращает таблицу такой же формы из <code>True</code> и <code>False</code>. Затем <code>sum()</code> считает количество <code>True</code> по каждому столбцу.</p>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«<code>isna()</code> возвращает булеву таблицу, где <code>True</code> обозначает пропуск. <code>sum()</code> суммирует <code>True</code> по каждому столбцу, поэтому <code>df.isna().sum()</code> показывает количество пропусков в каждом столбце».</p>
+  </div>
+
+  <h3><code>fillna()</code> — заполнить пропуски</h3>
+  <p><code>fillna()</code> заменяет <code>NaN</code> указанным значением и возвращает новую Series. Поэтому результат нужно записывать обратно.</p>
+
+  <pre><code>median_age = df_m_c['Age'].median()
+df_m_c['Age'] = df_m_c['Age'].fillna(median_age)</code></pre>
+
+  <p>Для <code>Age</code> используется медиана, потому что она показывает типичное значение и устойчива к выбросам.</p>
+
+  <pre><code>df_m_c['ContactTitle'] = df_m_c['ContactTitle'].fillna('Unknown')</code></pre>
+
+  <p>Для текстовой категории нельзя посчитать среднее или медиану, поэтому используется заглушка <code>'Unknown'</code>.</p>
+
+  <h3><code>dropna(subset=...)</code> — удалить строки</h3>
+  <pre><code>df_m_c = df_m_c.dropna(subset=['CustomerID', 'ContactName'])</code></pre>
+
+  <p><code>subset</code> ограничивает проверку только указанными столбцами. Иначе можно удалить слишком много строк из-за пропусков в менее важных полях.</p>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«<code>fillna()</code> заполняет пропуски и возвращает новую Series, поэтому результат присваивается обратно. Для числового возраста используется медиана как устойчивая к выбросам статистика. Для категориального столбца используется заглушка <code>Unknown</code>. Ключевые поля <code>CustomerID</code> и <code>ContactName</code> нельзя придумывать, поэтому строки с пропусками в них удаляются через <code>dropna(subset=...)</code>».</p>
+  </div>
+</section>
+
+<section id="duplicates">
+  <h2>5. Дубликаты</h2>
+
+  <p>Полный дубликат — строка, у которой совпадают значения во всех столбцах.</p>
+
+  <pre><code>df_m_o.duplicated().sum()</code></pre>
+
+  <p><code>duplicated()</code> возвращает Series из <code>True</code> и <code>False</code>. По умолчанию первое вхождение считается уникальным, а повторные — дубликатами.</p>
+
+  <pre><code>df_m_o = df_m_o.drop_duplicates()</code></pre>
+
+  <p><code>drop_duplicates()</code> возвращает новый DataFrame без полных дубликатов. Результат нужно сохранить обратно.</p>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«<code>duplicated()</code> возвращает логическую Series, где <code>True</code> стоит у повторных вхождений. <code>drop_duplicates()</code> удаляет полные дубликаты и возвращает новый DataFrame, поэтому результат присваивается переменной».</p>
+  </div>
+
+  <div class="box warn">
+    <strong>Проверка в практике:</strong>
+    <p>В <code>Messy_Orders</code> было 862 строки, найдено 32 дубликата, после удаления осталось <code>(830, 7)</code>.</p>
+  </div>
+</section>
+
+<section id="types">
+  <h2>6. Типы данных: <code>astype()</code> и <code>pd.to_numeric()</code></h2>
+
+  <h3>Основные типы</h3>
+  <ul>
+    <li><code>object</code> — текст;</li>
+    <li><code>int64</code> — целые числа;</li>
+    <li><code>float64</code> — дробные числа;</li>
+    <li><code>datetime64</code> — дата и время;</li>
+    <li><code>bool</code> — <code>True</code>/<code>False</code>.</li>
+  </ul>
+
+  <h3><code>astype()</code></h3>
+  <p><code>astype()</code> — прямое приведение типа. Если значение нельзя преобразовать, будет ошибка.</p>
+
+  <pre><code>df['Age'].astype('int64')</code></pre>
+
+  <p>Если в столбце есть строка <code>'Age'</code>, прямое приведение упадёт.</p>
+
+  <h3><code>pd.to_numeric()</code></h3>
+  <p><code>pd.to_numeric()</code> — безопасное преобразование в число.</p>
+
+  <pre><code>df_m_c['Age'] = pd.to_numeric(df_m_c['Age'], errors='coerce')</code></pre>
+
+  <h3><code>errors='coerce'</code>, <code>'ignore'</code> и ошибка по умолчанию</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Вариант</th>
+        <th>Что делает</th>
+        <th>Когда использовать</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>без <code>errors</code></td>
+        <td>при невозможности преобразования вызывает ошибку</td>
+        <td>когда данные должны быть идеально чистыми</td>
+      </tr>
+      <tr>
+        <td><code>errors='coerce'</code></td>
+        <td>некорректные значения заменяет на <code>NaN</code></td>
+        <td>когда нужно очистить столбец и потом обработать пропуски</td>
+      </tr>
+      <tr>
+        <td><code>errors='ignore'</code></td>
+        <td>при ошибке возвращает исходные данные без преобразования</td>
+        <td>почти не используется; может скрыть проблему</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«<code>astype()</code> выполняет прямое приведение и может вызвать ошибку на некорректном значении. <code>pd.to_numeric()</code> безопасно преобразует в число. С <code>errors='coerce'</code> некорректные значения становятся <code>NaN</code>, после чего их можно заполнить, например медианой».</p>
+  </div>
+
+  <div class="box warn">
+    <strong>Важно:</strong>
+    <p><code>pd.to_numeric()</code> — функция pandas, а не метод Series. Поэтому пишется <code>pd.to_numeric(df['Salary'])</code>, а не <code>df['Salary'].pd.to_numeric()</code>.</p>
+  </div>
+</section>
+
+<section id="strings">
+  <h2>7. Строковая обработка</h2>
+
+  <h3><code>.str</code></h3>
+  <p><code>.str</code> — строковый аксессор. Он позволяет применять строковые методы к каждому значению Series.</p>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«<code>.str</code> позволяет работать со значениями Series как со строками и применять строковые методы поэлементно без цикла».</p>
+  </div>
+
+  <h3><code>strip()</code> и <code>lower()</code></h3>
+  <pre><code>df_m_c['ContactTitle'] = df_m_c['ContactTitle'].str.strip().str.lower()</code></pre>
+
+  <ul>
+    <li><code>strip()</code> — удаляет пробелы в начале и конце;</li>
+    <li><code>lower()</code> — приводит строку к нижнему регистру.</li>
+  </ul>
+
+  <h3><code>replace()</code> и <code>regex=True/False</code></h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Параметр</th>
+        <th>Что означает</th>
+        <th>Пример</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>regex=True</code></td>
+        <td>первый аргумент — регулярное выражение</td>
+        <td><code>'\\D'</code> — любой нецифровой символ</td>
+      </tr>
+      <tr>
+        <td><code>regex=False</code></td>
+        <td>первый аргумент — обычный буквальный символ</td>
+        <td><code>'$'</code> — именно знак доллара</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Очистка телефона</h3>
+  <pre><code>df_m_c['Phone'] = df_m_c['Phone'].str.replace('\\D', '', regex=True)</code></pre>
+
+  <p>Паттерн <code>\D</code> означает «любой символ, который не является цифрой». Он заменяется пустой строкой, поэтому остаются только цифры.</p>
+
+  <p>Запись <code>'\\D'</code> нужна, чтобы Python корректно передал <code>\D</code> в регулярное выражение. Если написать <code>'\D'</code>, может появиться предупреждение <code>SyntaxWarning</code>.</p>
+
+  <h3>Очистка зарплаты</h3>
+  <pre><code>df_m_c['Salary'] = df_m_c['Salary'].str.replace('$', '', regex=False)
+df_m_c['Salary'] = pd.to_numeric(df_m_c['Salary']).astype('int64')</code></pre>
+
+  <p><code>regex=False</code> нужен, чтобы <code>$</code> воспринимался буквально, а не как специальный символ регулярного выражения.</p>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«Для телефона используется <code>regex=True</code>, потому что <code>\D</code> является регулярным выражением и обозначает любой нецифровой символ. Для доллара используется <code>regex=False</code>, потому что нужно удалить именно буквальный символ <code>$</code>».</p>
+  </div>
+
+  <div class="box warn">
+    <strong>Почему нельзя вызывать <code>.str</code> у числа:</strong>
+    <p><code>.str</code> работает только со строковыми значениями. Если столбец уже стал <code>int64</code>, повторная строковая очистка вызовет <code>AttributeError</code>.</p>
+  </div>
+</section>
+
+<section id="iqr">
+  <h2>8. Выбросы через IQR и <code>clip()</code></h2>
+
+  <p>Выброс — значение, которое сильно отличается от основной массы данных.</p>
+
+  <h3>Формулы</h3>
+  <pre><code>Q1 = df_m_c['Age'].quantile(0.25)
+Q3 = df_m_c['Age'].quantile(0.75)
+IQR = Q3 - Q1
+
+lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR</code></pre>
+
+  <ul>
+    <li><code>Q1</code> — 25-й процентиль;</li>
+    <li><code>Q3</code> — 75-й процентиль;</li>
+    <li><code>IQR</code> — ширина центральной половины данных;</li>
+    <li>значения ниже <code>lower</code> или выше <code>upper</code> — выбросы.</li>
+  </ul>
+
+  <h3><code>clip()</code></h3>
+  <pre><code>df_m_c['Age'] = df_m_c['Age'].clip(lower=lower, upper=upper)</code></pre>
+
+  <p><code>clip()</code> не удаляет строки. Он подтягивает значения к границам:</p>
+
+  <ul>
+    <li>меньше <code>lower</code> → становится <code>lower</code>;</li>
+    <li>больше <code>upper</code> → становится <code>upper</code>;</li>
+    <li>внутри границ → не меняется.</li>
+  </ul>
+
+  <div class="box say">
+    <strong>Как отвечать:</strong>
+    <p>«<code>clip()</code> ограничивает значения границами, сохраняя все строки. Удаление выбросов уменьшает таблицу, а <code>clip()</code> сохраняет размер и только заменяет экстремальные значения границами».</p>
+  </div>
+
+  <div class="box warn">
+    <strong>Результат в практике:</strong>
+    <p>Для <code>Age</code> получились <code>Q1=39</code>, <code>Q3=51</code>, <code>IQR=12</code>, <code>lower=21</code>, <code>upper=69</code>. После <code>clip()</code>: минимум <code>21</code>, максимум <code>69</code>, размер <code>(91, 7)</code>.</p>
+  </div>
+</section>
+
+<section id="practice">
+  <h2>9. Вся практика целиком</h2>
+
+  <h3>Чтение файлов</h3>
+  <pre><code>import pandas as pd
+
+df_m_o = pd.read_csv('Messy_Orders.csv', sep=';')
+df_m_c = pd.read_csv('Messy_Customers.csv', sep=';')</code></pre>
+
+  <h3>Часть 1 — Messy_Orders</h3>
+  <pre><code>display(df_m_o.head(10))
+display(df_m_o.tail(5))
+df_m_o.info()
+display(df_m_o.describe())
+
+print(df_m_o.isna().sum())
+print(df_m_o.duplicated().sum())
+
+df_m_o = df_m_o.drop_duplicates()
+print(df_m_o.shape)</code></pre>
+
+  <p>Ожидаемый итог: <code>(830, 7)</code>.</p>
+
+  <h3>Часть 2 — Messy_Customers</h3>
+  <pre><code># Age: сначала в числа, затем заполняем медианой
+df_m_c['Age'] = pd.to_numeric(df_m_c['Age'], errors='coerce')
+median_age = df_m_c['Age'].median()
+df_m_c['Age'] = df_m_c['Age'].fillna(median_age)
+print(df_m_c['Age'].isna().sum())
+
+# ContactTitle: заполняем пропуски
+df_m_c['ContactTitle'] = df_m_c['ContactTitle'].fillna('Unknown')
+print(df_m_c['ContactTitle'].isna().sum())
+
+# удаляем строки без ключевых полей
+df_m_c = df_m_c.dropna(subset=['CustomerID', 'ContactName'])
+print(df_m_c.shape)
+
+# ContactTitle: пробелы и регистр
+df_m_c['ContactTitle'] = df_m_c['ContactTitle'].str.strip().str.lower()
+
+# Phone: оставляем только цифры
+df_m_c['Phone'] = df_m_c['Phone'].str.replace('\\D', '', regex=True)
+
+# Salary: убираем $, переводим в int64
+df_m_c['Salary'] = df_m_c['Salary'].str.replace('$', '', regex=False)
+df_m_c['Salary'] = pd.to_numeric(df_m_c['Salary']).astype('int64')
+
+# IQR и clip для Age
+Q1 = df_m_c['Age'].quantile(0.25)
+Q3 = df_m_c['Age'].quantile(0.75)
+IQR = Q3 - Q1
+lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR
+
+df_m_c['Age'] = df_m_c['Age'].clip(lower=lower, upper=upper)
+
+print(df_m_c['Age'].min())
+print(df_m_c['Age'].max())
+print(df_m_c.shape)
+print(df_m_c.dtypes)</code></pre>
+
+  <p>Ожидаемый итог: <code>(91, 7)</code>, возраст от <code>21</code> до <code>69</code>, <code>Salary</code> имеет тип <code>int64</code>.</p>
+</section>
+
+<section id="mistakes">
+  <h2>10. Где я ошибался и что запомнить</h2>
+
+  <div class="mistake box">
+    <strong>1. Написал <code>display(df.info())</code></strong>
+    <p><code>info()</code> сам печатает информацию и возвращает <code>None</code>. Надо писать просто <code>df.info()</code>.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>2. Забыл сохранить результат <code>drop_duplicates()</code></strong>
+    <p>Метод возвращает новый DataFrame. Нужно <code>df_m_o = df_m_o.drop_duplicates()</code>.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>3. Считал, что <code>isna()</code> возвращает одну Series</strong>
+    <p>Для DataFrame <code>isna()</code> возвращает целую таблицу из <code>True</code> и <code>False</code>. А <code>isna().sum()</code> уже возвращает Series с количеством пропусков по столбцам.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>4. Попытался считать медиану по столбцу со строками</strong>
+    <p>В <code>Age</code> были строки <code>'Age'</code>. Сначала нужен <code>pd.to_numeric(..., errors='coerce')</code>, затем <code>median()</code>, затем <code>fillna()</code>.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>5. Неправильно объяснил <code>errors='coerce'</code></strong>
+    <p>Он заменяет на <code>NaN</code> не существующие пропуски, а значения, которые нельзя преобразовать в число.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>6. Забыл, что <code>fillna()</code> возвращает новый столбец</strong>
+    <p>Результат нужно записывать обратно: <code>df['col'] = df['col'].fillna(...)</code>.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>7. Попытался вызвать строковый метод без <code>.str</code></strong>
+    <p><code>lower()</code>, <code>strip()</code> и строковый <code>replace()</code> для Series вызываются через <code>.str</code>.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>8. Применил операцию ко всей таблице вместо столбца</strong>
+    <p>Сначала выбирается столбец <code>df_m_c['ContactTitle']</code>, потом <code>.str</code>, потом метод.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>9. Получил предупреждение из-за <code>'\D'</code></strong>
+    <p>В обычной строке обратный слеш надо экранировать: <code>'\\D'</code>. Тогда pandas получает паттерн <code>\D</code> без предупреждения.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>10. Написал <code>df['Salary'].pd.to_numeric()</code></strong>
+    <p><code>pd.to_numeric()</code> — функция pandas, а не метод Series. Столбец передаётся внутрь функции.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>11. Повторно запустил строковую очистку числового столбца</strong>
+    <p>После преобразования <code>Salary</code> в <code>int64</code> метод <code>.str</code> больше нельзя применять. В финальном коде надо перечитать файл и выполнить обработку один раз.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>12. Использовал <code>Age</code> без таблицы</strong>
+    <p>Нужно писать <code>df_m_c['Age']</code>, потому что переменной <code>Age</code> самой по себе нет.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>13. В <code>upper</code> поставил минус</strong>
+    <p>Нижняя граница — <code>Q1 - 1.5*IQR</code>, верхняя — <code>Q3 + 1.5*IQR</code>.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>14. Написал <code>clip('Age')</code></strong>
+    <p><code>clip()</code> вызывается у столбца и принимает границы: <code>lower=lower</code>, <code>upper=upper</code>. Результат сохраняется обратно.</p>
+  </div>
+
+  <div class="mistake box">
+    <strong>15. Написал <code>df.shape()</code></strong>
+    <p><code>shape</code> — атрибут, поэтому без скобок: <code>df.shape</code>.</p>
+  </div>
+</section>
+
+<section id="live">
+  <h2>11. Что могут попросить написать на месте</h2>
+
+  <div class="task">
+    <p><strong>1. Вывести первые 3 строки и первые 2 столбца.</strong></p>
+    <pre><code>df.iloc[:3, :2]</code></pre>
+    <p><code>iloc</code> выбирает по позициям: строки с 0 до 2, столбцы с 0 до 1.</p>
+  </div>
+
+  <div class="task">
+    <p><strong>2. Вывести первые 10 строк одного столбца.</strong></p>
+    <pre><code>df['Age'].head(10)</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>3. Показать типы только после обработки.</strong></p>
+    <pre><code>df.dtypes</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>4. Посчитать пропуски в одном столбце.</strong></p>
+    <pre><code>df['Age'].isna().sum()</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>5. Посчитать количество дубликатов.</strong></p>
+    <pre><code>df.duplicated().sum()</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>6. Удалить дубликаты и показать новый размер.</strong></p>
+    <pre><code>df = df.drop_duplicates()
+df.shape</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>7. Заполнить пропуски числового столбца медианой.</strong></p>
+    <pre><code>df['Age'] = df['Age'].fillna(df['Age'].median())</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>8. Заполнить текстовый столбец заглушкой.</strong></p>
+    <pre><code>df['ContactTitle'] = df['ContactTitle'].fillna('Unknown')</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>9. Удалить строки, где пустые два ключевых поля.</strong></p>
+    <pre><code>df = df.dropna(subset=['CustomerID', 'ContactName'])</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>10. Привести текстовый столбец к нижнему регистру.</strong></p>
+    <pre><code>df['ContactTitle'] = df['ContactTitle'].str.lower()</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>11. Убрать краевые пробелы.</strong></p>
+    <pre><code>df['ContactTitle'] = df['ContactTitle'].str.strip()</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>12. Оставить только цифры в телефоне.</strong></p>
+    <pre><code>df['Phone'] = df['Phone'].str.replace('\\D', '', regex=True)</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>13. Убрать символ $ и сделать столбец числовым.</strong></p>
+    <pre><code>df['Salary'] = df['Salary'].str.replace('$', '', regex=False)
+df['Salary'] = pd.to_numeric(df['Salary'])</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>14. Найти границы IQR.</strong></p>
+    <pre><code>Q1 = df['Age'].quantile(0.25)
+Q3 = df['Age'].quantile(0.75)
+IQR = Q3 - Q1
+lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>15. Ограничить выбросы границами.</strong></p>
+    <pre><code>df['Age'] = df['Age'].clip(lower=lower, upper=upper)</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>16. Вывести статистику одного столбца.</strong></p>
+    <pre><code>df['Age'].describe()</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>17. Вывести последние 5 строк.</strong></p>
+    <pre><code>df.tail()</code></pre>
+  </div>
+
+  <div class="task">
+    <p><strong>18. Показать минимум и максимум возраста.</strong></p>
+    <pre><code>df['Age'].min()
+df['Age'].max()</code></pre>
+  </div>
+</section>
+
+<section id="defense">
+  <h2>12. Быстрые вопросы и ответы</h2>
+
+  <div class="question">
+    <p><strong>Что такое DataFrame?</strong></p>
+    <p>Двумерная таблица pandas с индексами строк и названиями столбцов.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что такое Series?</strong></p>
+    <p>Одномерный объект pandas, представляющий один столбец.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Зачем <code>sep=';'</code>?</strong></p>
+    <p>Потому что в файле столбцы разделены точкой с запятой, а по умолчанию pandas ожидает запятую.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Чем <code>shape</code> отличается от <code>len()</code>?</strong></p>
+    <p><code>shape</code> возвращает строки и столбцы, <code>len()</code> — только строки.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Чем <code>dtypes</code> отличается от <code>info()</code>?</strong></p>
+    <p><code>dtypes</code> показывает только типы столбцов, <code>info()</code> — типы, количество непустых значений, строки и память.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что делает <code>isna().sum()</code>?</strong></p>
+    <p>Показывает количество пропусков в каждом столбце.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что делает <code>duplicated()</code>?</strong></p>
+    <p>Возвращает Series, где повторные вхождения строк помечены <code>True</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Почему результат <code>drop_duplicates()</code> надо присваивать?</strong></p>
+    <p>Потому что метод возвращает новый DataFrame, а не изменяет исходный автоматически.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Чем <code>astype()</code> отличается от <code>pd.to_numeric()</code>?</strong></p>
+    <p><code>astype()</code> — прямое приведение и может упасть с ошибкой. <code>pd.to_numeric()</code> безопасно преобразует в число и с <code>errors='coerce'</code> заменяет ошибки на <code>NaN</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что делает <code>errors='coerce'</code>?</strong></p>
+    <p>Заменяет значения, которые нельзя преобразовать в число, на <code>NaN</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Чем <code>'coerce'</code> отличается от <code>'ignore'</code>?</strong></p>
+    <p><code>'coerce'</code> превращает ошибки в <code>NaN</code>, а <code>'ignore'</code> оставляет исходные данные без преобразования.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Почему для Age используется медиана?</strong></p>
+    <p>Потому что она показывает типичное значение и устойчива к выбросам.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Почему CustomerID и ContactName удаляются, а не заполняются?</strong></p>
+    <p>Это ключевые идентифицирующие поля, их нельзя искусственно придумывать.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что делает <code>dropna(subset=...)</code>?</strong></p>
+    <p>Удаляет строки, где есть пропуски только в указанных столбцах.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Зачем нужен <code>.str</code>?</strong></p>
+    <p>Для применения строковых методов к каждому значению Series.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что делают <code>strip()</code> и <code>lower()</code>?</strong></p>
+    <p><code>strip()</code> убирает краевые пробелы, <code>lower()</code> приводит строку к нижнему регистру.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что означает <code>\D</code>?</strong></p>
+    <p>Любой символ, который не является цифрой.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Когда <code>regex=True</code>, а когда <code>False</code>?</strong></p>
+    <p><code>True</code> — когда первый аргумент является регулярным выражением, например <code>\D</code>. <code>False</code> — когда удаляется обычный буквальный символ, например <code>$</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Почему пишется <code>'\\D'</code>, а не <code>'\D'</code>?</strong></p>
+    <p>Двойной слеш нужен, чтобы Python корректно передал паттерн <code>\D</code> в регулярное выражение без предупреждения.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Что такое Q1, Q3 и IQR?</strong></p>
+    <p><code>Q1</code> — 25-й процентиль, <code>Q3</code> — 75-й процентиль, <code>IQR = Q3 - Q1</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Как вычисляются границы выбросов?</strong></p>
+    <p><code>lower = Q1 - 1.5*IQR</code>, <code>upper = Q3 + 1.5*IQR</code>.</p>
+  </div>
+
+  <div class="question">
+    <p><strong>Чем <code>clip()</code> отличается от удаления выбросов?</strong></p>
+    <p><code>clip()</code> сохраняет строки и подтягивает значения к границам, а удаление уменьшает таблицу.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{"id": 1, "type": "click",    "user": "alice", "ts": "2024-05-01T10:00:00"}
+{"id": 2, "type": "view",     "user": "alice", "url": "/catalog"}
+{"id": 3, "type": "purchase", "user": "bob",   "amount": 1200.0}
+{"id": 4, "type": "click",    "user": "carol", "ts": "2024-05-01T10:00:07"}
+this line is intentionally broken
+{"id": 6, "type": "view",     "user": "bob",   "url": "/cart"}
+{"id": 7, "type": "logout",   "user": "alice"}
+{"id": 8, "type": "click",    "user": "dave",  "ts": "2024-05-01T10:01:12"
+{"id": 9, "type": "purchase", "user": "carol", "amount": 350.5}
+{"id": 10, "type": "view",    "user": "dave",  "url": "/checkout"}
