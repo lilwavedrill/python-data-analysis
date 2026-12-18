@@ -3,7 +3,8 @@
 | Файл | Источник | SHA-256 |
 |---|---|---|
 | `.gitignore` | Файл оформления репозитория | `d8ef9541cc5c1c2dbc26e3c141f934478d366532306b59509891d6e4d6813b1e` |
-| `README.md` | Файл оформления репозитория | `31dcc64e251beb936b8fbb92b25464ed4406d035b8689037486817084cc07664` |
+| `NOTEBOOK_REVIEW.md` | Файл оформления репозитория | `74be8aaefbc4c7d872fcddaca3399922fb0fe0a337c4e9055fdbee124ab485d5` |
+| `README.md` | Файл оформления репозитория | `437a1cca3081a6a58c23e5be91c632a5c96cf00c78e7f888fbf5782d41c58a62` |
 | `assignments/01_1_basics.py` | копия_блокнота__практика_1_1_.py | `4c15b07423506f0118bb5b6b8e4b0ca42e08ea5a8debad8fb7c81b73e6129f0e` |
 | `assignments/01_2_collections.py` | копия_блокнота__практика_1_2_.py | `a8d28701ab8472a8a6c15bb9864a0708dced55bed380b1acdb5bd3f453d376c3` |
 | `assignments/01_3_functions.ipynb` | Практика_1_3.ipynb | `24b7935551932ecf39dc565e42b6a7553fe6bb2cdb0792fa8a2f1f9f954c35c1` |
@@ -37,30 +38,30 @@
 | `data/pandas/Order_details.csv` | pandas_data/Данные для Pandas/Order_details.csv | `e4b86b577fecf74d4d820be27ae46cbfc46992557a52981368fb7e4ca04f5395` |
 | `data/pandas/Orders.csv` | pandas_data/Данные для Pandas/Orders.csv | `e962690576c4b4b3f949b4dd7c624c666de2cccd5d910c1957e6cec23219f7f5` |
 | `data/pandas/Products.csv` | pandas_data/Данные для Pandas/Products.csv | `2703f961d2686cec55c429e734648fdc3935e071dec2cc47144654910ded692b` |
-| `drive_sources.json` | Файл оформления репозитория | `7c9193a8cd574071ef49cf26094b164066891b7273a7b3e22dd83085ee30c3f7` |
-| `lectures/01_python_basics.py` | python_для_анализа_данных_(лекция_1).py | `13f093346f5f960a54259235fa53512c9e2a87b52f746f96fa901d16a3633a4f` |
-| `lectures/02_collections_functions.ipynb` | Лекция_2_Коллекции_Функции_2026.ipynb | `c847ff8a10724b5dd2938ae95b05923e4f1549a6f10c29300fb67ef6f873e0ff` |
-| `lectures/03_iterators_exceptions.ipynb` | Лекция_3_Итераторы_Обработка_исключений_ipynb_.ipynb | `f7b137f648ef6db49e78a89c07bdfabf22d418c0c330139a938a217a0dcdc3c7` |
-| `lectures/04_files.ipynb` | Лекция 4. Работа с файлами.ipynb | `120c33d32b9fc891d508c74ad67cdaa396824afa6adeec65ce4dc8a4400b6329` |
-| `lectures/05_numpy.ipynb` | Лекция_5_Numpy.ipynb | `482fb012ac5a3c2d97a32c49a8a4e6e160b1dfd74621ce833982fea7ea57be5f` |
-| `lectures/06_pandas_reading_cleaning.ipynb` | 1_Pandas_(Чтение_и_вывод_данных,_типы_данных,_предварительная_обработка).ipynb | `cb4e2d2c8260d57ca75579b7c09f1e667137c9e0902db5487bf222a87429f95b` |
-| `lectures/07_pandas_filtering_sorting.ipynb` | 2_Раndas_(Фильтрация,_сортировка).ipynb | `55529b36de93abadb0ef2dea82cb805ad78a20f3cf2811da331cdd0721417afd` |
-| `lectures/08_pandas_aggregation.ipynb` | 3_Pandas_(Агрегирующие_функции,_группировка).ipynb | `d1a999e8930e70e1abca1ad9ce582ab8e9f4c8ba651fdc08a88b15e5ddcd5c5b` |
-| `lectures/09_pandas_join_concat.ipynb` | 4 Pandas (Объединение, конкатинация).ipynb | `d3ecabde1bac1105de5022fda2f3c62db7aeb7e8494d5ddef217c0aca7c8e545` |
-| `lectures/10_pandas_dates_pivot.ipynb` | 5 Pandas (Даты, Сводные табл., Категоризация, Замена значений).ipynb | `84affb9b49e4ff075ef25b8ba181e1a0669fa2e29d8662450303632d85eacf0e` |
-| `lectures/11_pandas_apply.ipynb` | 6 Pandas(Метод apply(), срезы).ipynb | `c3c80dab169360f11646faa228b82b49660c076a6d6273774c4f9d0c216a2ccd` |
-| `lectures/12_pandas_visualization.ipynb` | 7 Pandas (Визуализация) (1).ipynb | `e7a76a4570a4e5ebbac41a7c31b3e451c475f952679430bf77f09077d7d72141` |
-| `lectures/13_matplotlib.ipynb` | 8 Matplotlib.ipynb | `9f098bf4c22fa80499c205a1a9d2ec9d194029988df033349f5abc4e0e15bf74` |
-| `practices/01_1_basics.ipynb` | Копия блокнота "Практика 1.1" (Google Drive) | `d31d74cd4fd4e767506fbd08dd3045a8e1c32742d81fe07ef23e43c3512b22ba` |
-| `practices/01_2_collections.ipynb` | Копия блокнота "Практика 1.2" (Google Drive) | `786c73830a110b59eb629af8e1602168c15b323b9de957f639e37d3f1c854481` |
-| `practices/01_3_functions.ipynb` | Копия блокнота "Практика 1.3" (Google Drive) | `a7dcdae3753034e7126c82b6f10186fc64e364c36a56db70efd2fae11112f041` |
-| `practices/02_1_files.ipynb` | Копия блокнота "Практика 2.1" (Google Drive) | `34e85ec91652af909530d8930d8802c12ce7d0dd98b6f84c9e63fc3233e3a2ed` |
-| `practices/02_2_json.ipynb` | Копия блокнота "Практика 2.2" (Google Drive) | `3230d992b3b462aae7a138e490aa423d85560391c544f9debca92b788f281dad` |
-| `practices/03_1_numpy.ipynb` | Копия блокнота "Практика 3.1 - numpy.ipynb" (Google Drive) | `c088fa09ddc2a9ff63cd30fba9ec8b66961eb5df4033e47dbc5af30eb24e09f4` |
-| `practices/03_2_pandas.ipynb` | Копия блокнота "Практика 3.2 - pandas часть 1.ipynb" (Google Drive) | `a54dc0c095d3c5a73ff8bada69652867234fdd9fad40d1b88188769ffffefab5` |
-| `practices/03_3_pandas.ipynb` | Копия блокнота "Практика 3.3 - pandas часть 2.ipynb" (Google Drive) | `c334497dd882c477511debe24c911f44a78a1739089962e9706504d8ba723179` |
-| `practices/03_4_pandas.ipynb` | Копия блокнота "Практика 3.4 - pandas часть 3.ipynb" (Google Drive) | `914e7c128ce4cad22a2689ed3d3638aecf18af1599029efc97987e8e9310388a` |
-| `practices/03_5_visualization.ipynb` | Копия блокнота "Практика 3.5 - Визуализация в pandas и matplotlib.ipynb" (Google Drive) | `adaa53f1a326606036f5c8a384845eb2bd8c6b376ed3dd39c08d18a31d7b250c` |
+| `drive_sources.json` | Файл оформления репозитория | `7bcbf716d27cbbd1773a610eaf5c26d2797940e5c9f8b2e1863ce3b6b3dac326` |
+| `lectures/01 — Основы Python.py` | python_для_анализа_данных_(лекция_1).py | `13f093346f5f960a54259235fa53512c9e2a87b52f746f96fa901d16a3633a4f` |
+| `lectures/02 — Коллекции и функции.ipynb` | Лекция_2_Коллекции_Функции_2026.ipynb | `3f16f2968711225d1ff2139dfa7ad0a4cb44bb79de54aeb28ad53f6bb4e806cb` |
+| `lectures/03 — Итераторы и исключения.ipynb` | Лекция_3_Итераторы_Обработка_исключений_ipynb_.ipynb | `676d9fd097b8d818f11943332a672de75b695d454a3e3c9c30d57fc823b81e71` |
+| `lectures/04 — Работа с файлами.ipynb` | Лекция 4. Работа с файлами.ipynb | `49390dc9352c605b9f3257134bd83a3af85768f64c0b989e821cf6100656f520` |
+| `lectures/05 — NumPy.ipynb` | Лекция_5_Numpy.ipynb | `ea64b4d263086384616468eade6c689b5f4eecdd4fd8c8f823a888145a4ffbbf` |
+| `lectures/06 — Pandas 1 — Чтение и очистка.ipynb` | 1_Pandas_(Чтение_и_вывод_данных,_типы_данных,_предварительная_обработка).ipynb | `2b3cf4633cf85523f1dc04d6a64553d264a9c48a1e1b58cb613f7594e6979fcc` |
+| `lectures/07 — Pandas 2 — Фильтрация и сортировка.ipynb` | 2_Раndas_(Фильтрация,_сортировка).ipynb | `00be5cc29d9e88cffe2983c0bbe42bb64175e0e48dad2b679186bc787397768a` |
+| `lectures/08 — Pandas 3 — Агрегация и группировка.ipynb` | 3_Pandas_(Агрегирующие_функции,_группировка).ipynb | `27d2805c8b0dd5ff787d7bfb7e8534525c3a4ce84562df7dd5a97976dfc1529a` |
+| `lectures/09 — Pandas 4 — Объединение.ipynb` | 4 Pandas (Объединение, конкатинация).ipynb | `09d5be599ccdc6f2335d8b81f9c2e0301a06e1a883ac40405d38e051e5f47899` |
+| `lectures/10 — Pandas 5 — Даты и сводные таблицы.ipynb` | 5 Pandas (Даты, Сводные табл., Категоризация, Замена значений).ipynb | `ac475e0f082c6504abfbbe7d7b6f96dd2aceb72ecb613a3705fc919b50cb2eed` |
+| `lectures/11 — Pandas 6 — Apply и срезы.ipynb` | 6 Pandas(Метод apply(), срезы).ipynb | `d7e011b18d8b062e1d205935977e2838c6e7347e4b82eb0ae154c485d6cfad6e` |
+| `lectures/12 — Pandas 7 — Визуализация.ipynb` | 7 Pandas (Визуализация) (1).ipynb | `b0dd4d9e853d625024d13acf7364485fe0a7c0da6bb45d55c32e415df13d4104` |
+| `lectures/13 — Matplotlib.ipynb` | 8 Matplotlib.ipynb | `dae26bf80ad9366ab635f4f42c1f1a5af07cbd7ea29714d6455f7f30f69c45c7` |
+| `practices/JSON.ipynb` | Копия блокнота "Практика 2.2" (Google Drive) | `02f030a0f2466407c46e7261c769a6ffe2079f96da65f7bf12930fecc8ba81ac` |
+| `practices/NumPy.ipynb` | Копия блокнота "Практика 3.1 - numpy.ipynb" (Google Drive) | `fe1f7052e2cdd0f18a1b369e7b9011403d3e476bc278101b7cc70eb6c315370d` |
+| `practices/Pandas 1.ipynb` | Копия блокнота "Практика 3.2 - pandas часть 1.ipynb" (Google Drive) | `1d3dfd8114a5e48875116a63e0468074253e468694f3241f19c64465c0f7a8f8` |
+| `practices/Pandas 2.ipynb` | Копия блокнота "Практика 3.3 - pandas часть 2.ipynb" (Google Drive) | `3a9e4b469899a787d39709bcaa75bcf3c70304bb9db0d64fe7df8099c6b644ab` |
+| `practices/Pandas 3.ipynb` | Копия блокнота "Практика 3.4 - pandas часть 3.ipynb" (Google Drive) | `e540c5281b9eca26995670ca50b309e0346dc3b2de99deea2ab7c959d787e0e2` |
+| `practices/Pandas и Matplotlib — Визуализация.ipynb` | Копия блокнота "Практика 3.5 - Визуализация в pandas и matplotlib.ipynb" (Google Drive) | `8046ab5188e5f3c7c2263390ce1b752c23c672ef2e1782cf39c87037029e1ef1` |
+| `practices/Python 1 — Основы.ipynb` | Копия блокнота "Практика 1.1" (Google Drive) | `e4151d5c3a5c464c078b87466f2628efdada62e74fa2e06d5afc9deaa411f66f` |
+| `practices/Python 2 — Коллекции.ipynb` | Копия блокнота "Практика 1.2" (Google Drive) | `fa7072f12cc9ca2d31416019d169b80ddaca3665d6be3176052183eeeb2fc917` |
+| `practices/Python 3 — Функции.ipynb` | Копия блокнота "Практика 1.3" (Google Drive) | `d4b532f7aeefce55908614851656476fdf38d1cc09e04acb8c1adbf9ca65e1db` |
+| `practices/Файлы и CSV.ipynb` | Копия блокнота "Практика 2.1" (Google Drive) | `42f14ef8fe4f812ef5a4e34411e7746f5206c10730c2af8e4a064d44a7c1ff7a` |
 | `requirements.txt` | Файл оформления репозитория | `edec91f3cbe2b7a39cb611020c236745f5de897862f78feb38d480888f335fcc` |
 | `study-guides/praktika_1_3_functions.html` | praktika_1_3_functions.html | `5504ac8acd845b022c2231ad6764d3f788a59cd6fe4e7d20405c426c318388a0` |
 | `study-guides/praktika_2_2_json.html` | praktika_2_2_json.html | `715efdae5afcce2e7f05dd18c5cf1f26dc0a2cba28103c6d8f6ea8ec09e90cdc` |
